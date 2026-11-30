@@ -17,6 +17,12 @@ inputs:
 runs:
   using: "composite"
   steps:
+    # In a parallel block, setup-python and setup-node of node-dependencies start together: on Windows the runner then
+    # fails one of them with "event.json ... is being used by another process". Staggering the start avoids the race.
+    - name: Stagger parallel start
+      if: runner.os == 'Windows'
+      run: sleep 5
+      shell: bash
     - name: Python setup
       uses: actions/setup-python@v5
       with:

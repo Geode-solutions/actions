@@ -53,11 +53,13 @@ runs:
         # A dependency released moments ago may not be visible on PyPI yet:
         # retry, bypassing pip's cache which may hold a stale index page
         max_attempts=5
+        # "./" makes pip read a folder: a bare name like "python" is a PyPI requirement
+        package="./${{ inputs.directory }}"
         for attempt in $(seq 1 $max_attempts); do
           if [ "$attempt" -eq 1 ]; then
-            pip install --pre "${{ inputs.directory }}" && break
+            pip install --pre "$package" && break
           else
-            pip install --pre --no-cache-dir "${{ inputs.directory }}" && break
+            pip install --pre --no-cache-dir "$package" && break
           fi
           if [ "$attempt" -eq "$max_attempts" ]; then
             echo "pip install failed after $max_attempts attempts"

@@ -21,6 +21,10 @@ on:
       python:
         type: string
         required: true
+      python_directory:
+        description: "Folder of the Python package, relative to the repository root"
+        type: string
+        default: "."
       pyinstaller:
         type: string
         required: true
@@ -56,7 +60,11 @@ on:
 
 jobs:
   release-python:
-    if: inputs.python == 'true'
+    # After the desktop archives: a Python package may install the app of its own release.
+    # With !failure() in its condition, this job still runs when release-desktop is skipped
+    # (desktop false, e.g. py-deploy), and is skipped only when it failed
+    needs: release-desktop
+    if: ${{ inputs.python == 'true' && !failure() && !cancelled() }}
     runs-on: ubuntu-22.04
     steps:
       - name: Token
@@ -77,7 +85,9 @@ jobs:
           branch: ${{ inputs.branch }}
           token: ${{ steps.token.outputs.token }}
           use_registry: ${{ inputs.use_registry }}
+          directory: ${{ inputs.python_directory }}
       - name: Build
+        working-directory: ${{ inputs.python_directory }}
         run: |
           sed -i 's/version = "[0-9]*\.[0-9]*\.[0-9]*\(-rc\.[0-9]*\)\?"/version = "${{ inputs.version }}"/' pyproject.toml
           python3 -m pip install --upgrade build
@@ -85,7 +95,7 @@ jobs:
       - name: Upload GH
         run: |
           git config --global --add safe.directory $GITHUB_WORKSPACE
-          files="dist/*.whl"
+          files="${{ inputs.python_directory }}/dist/*.whl"
           for file in $files
           do
             echo $file
@@ -100,7 +110,7 @@ jobs:
         if: inputs.upload
         run: |
           python3 -m pip install twine==6.0.1
-          python3 -m twine upload --repository pypi dist/* -u __token__ -p ${{ secrets.PYPI_TOKEN }}
+          python3 -m twine upload --repository pypi ${{ inputs.python_directory }}/dist/* -u __token__ -p ${{ secrets.PYPI_TOKEN }}
 
   release-pyinstaller:
     if: inputs.pyinstaller == 'true'

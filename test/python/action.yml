@@ -18,6 +18,10 @@ inputs:
     description: "Content of the Geode license, given to the tests in GEODE_LICENSE_DATA"
     type: string
     required: false
+  directory:
+    description: "Folder of the Python package, relative to the repository root"
+    type: string
+    default: "."
 
 runs:
   using: "composite"
@@ -30,7 +34,9 @@ runs:
         wheels: ${{ inputs.wheels }}
         token: ${{ inputs.token }}
         use_registry: ${{ inputs.use_registry }}
+        directory: ${{ inputs.directory }}
     - name: Run tests
+      working-directory: ${{ inputs.directory }}
       run: |
         pip install pytest pytest-xprocess
         pytest

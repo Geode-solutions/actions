@@ -30,7 +30,8 @@ jobs:
       repos: ${{ inputs.repos }}
       branch: ${{ inputs.branch }}
       docker: ${{ needs.config.outputs.docker }}
-      python: false
+      python: ${{ needs.config.outputs.python }}
+      python_directory: ${{ needs.config.outputs.python_directory }}
       pyinstaller: false
       node: ${{ needs.config.outputs.node }}
       integration: ${{ needs.config.outputs.integration }}

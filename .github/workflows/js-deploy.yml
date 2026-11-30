@@ -38,7 +38,8 @@ jobs:
       release: v${{ needs.semantic-release.outputs.new_version }}
       release_channel: ${{ needs.semantic-release.outputs.new_release_channel }}
       upload: true
-      python: false
+      python: ${{ needs.config.outputs.python }}
+      python_directory: ${{ needs.config.outputs.python_directory }}
       pyinstaller: false
       docker: ${{ needs.config.outputs.docker }}
       cloud: ${{ needs.config.outputs.cloud }}

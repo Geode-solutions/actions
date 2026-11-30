@@ -14,6 +14,10 @@ inputs:
   token:
     type: string
     required: true
+  directory:
+    description: "Folder of the Python package, relative to the repository root"
+    type: string
+    default: "."
 
 runs:
   using: "composite"
@@ -51,9 +55,9 @@ runs:
         max_attempts=5
         for attempt in $(seq 1 $max_attempts); do
           if [ "$attempt" -eq 1 ]; then
-            pip install --pre . && break
+            pip install --pre "${{ inputs.directory }}" && break
           else
-            pip install --pre --no-cache-dir . && break
+            pip install --pre --no-cache-dir "${{ inputs.directory }}" && break
           fi
           if [ "$attempt" -eq "$max_attempts" ]; then
             echo "pip install failed after $max_attempts attempts"

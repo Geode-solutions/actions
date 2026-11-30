@@ -12,6 +12,10 @@ on:
       python:
         type: string
         required: true
+      python_directory:
+        description: "Folder of the Python package, relative to the repository root"
+        type: string
+        default: "."
       pyinstaller:
         type: string
         required: true
@@ -74,6 +78,7 @@ jobs:
           branch: ${{ inputs.branch }}
           use_registry: ${{ inputs.use_registry }}
           license: ${{ secrets.GEODE_CI_LICENSE }}
+          directory: ${{ inputs.python_directory }}
 
   test-pyinstaller:
     if: inputs.pyinstaller == 'true'

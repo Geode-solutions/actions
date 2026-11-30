@@ -65,7 +65,8 @@ jobs:
       repos: ${{ inputs.repos }}
       branch: ${{ github.event.pull_request.head.ref }}
       docker: false
-      python: false
+      python: ${{ needs.config.outputs.python }}
+      python_directory: ${{ needs.config.outputs.python_directory }}
       pyinstaller: false
       node: ${{ needs.config.outputs.node }}
       integration: ${{ needs.config.outputs.integration }}
@@ -94,7 +95,8 @@ jobs:
       release: ${{ github.head_ref }}-tag
       release_channel: ${{ needs.release.outputs.new_release_channel }}
       upload: false
-      python: false
+      python: ${{ needs.config.outputs.python }}
+      python_directory: ${{ needs.config.outputs.python_directory }}
       pyinstaller: false
       extension: ${{ needs.config.outputs.extension }}
       docker: false

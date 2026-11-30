@@ -60,7 +60,9 @@ on:
 
 jobs:
   release-python:
-    # After the desktop archives: a Python package may install the app of its own release
+    # After the desktop archives: a Python package may install the app of its own release.
+    # With !failure() in its condition, this job still runs when release-desktop is skipped
+    # (desktop false, e.g. py-deploy), and is skipped only when it failed
     needs: release-desktop
     if: ${{ inputs.python == 'true' && !failure() && !cancelled() }}
     runs-on: ubuntu-22.04

@@ -1,0 +1,44 @@
+name: "Wait for ecosystem"
+description: "Wait until no ecosystem merge request or deploy is running, so the registry matches the merged branches"
+
+inputs:
+  workflows:
+    description: "Versions workflows to wait for, separated by ';'"
+    type: string
+    default: "web-merge-request.yml;deploy.yml"
+  token:
+    type: string
+    required: true
+  timeout:
+    description: "Maximum waiting time in seconds, the job continues with a warning afterwards"
+    type: string
+    default: "3600"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Wait for ecosystem
+      run: |
+        # A merge request merges the PRs of every repository, then dispatches the deploy that publishes them:
+        # until the deploy ends, the merged branches expect releases that are not on the registry yet
+        deadline=$((SECONDS + TIMEOUT))
+        for workflow in ${WORKFLOWS//;/ }; do
+          until
+            running=$(gh api "repos/Geode-solutions/Versions/actions/workflows/$workflow/runs?per_page=20" \
+              --jq '[.workflow_runs[] | select(.status != "completed") | .html_url] | join(" ")')
+            [ -z "$running" ]
+          do
+            if [ $SECONDS -ge $deadline ]; then
+              echo "::warning::$workflow still running: $running"
+              continue 2
+            fi
+            echo "$workflow: waiting for $running"
+            sleep 30
+          done
+          echo "$workflow: no run in progress"
+        done
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        WORKFLOWS: ${{ inputs.workflows }}
+        TIMEOUT: ${{ inputs.timeout }}

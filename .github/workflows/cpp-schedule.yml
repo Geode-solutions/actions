@@ -26,12 +26,22 @@ on:
         required: false
 
 jobs:
+  wait-ecosystem:
+    runs-on: ubuntu-slim
+    timeout-minutes: 70
+    steps:
+      - uses: Geode-solutions/actions/wait-ecosystem@master
+        with:
+          workflows: "cpp-merge-request.yml;deploy.yml"
+          token: ${{ secrets.TOKEN }}
+
   # Skips the tests when neither the repository nor its dependency releases changed since the
   # last green run, scheduled or dispatched (Versions dispatches the master tests every night).
   # The fingerprint is made of git trees, shared by master and next: the master test runs only
   # when the sources differ.
   # Every Sunday and every re-run test anyway (toolchain, runner, re-uploaded assets)
   changes:
+    needs: wait-ecosystem
     runs-on: ubuntu-slim
     outputs:
       run: ${{ steps.decide.outputs.run }}

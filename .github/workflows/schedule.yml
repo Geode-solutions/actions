@@ -20,7 +20,17 @@ on:
         required: false
 
 jobs:
+  wait-ecosystem:
+    runs-on: ubuntu-slim
+    timeout-minutes: 70
+    steps:
+      - uses: Geode-solutions/actions/wait-ecosystem@master
+        with:
+          workflows: "cpp-merge-request.yml;deploy.yml"
+          token: ${{ secrets.TOKEN }}
+
   linux:
+    needs: wait-ecosystem
     runs-on: ubuntu-24.04
     container: ${{ matrix.config.container }}
     strategy:
@@ -90,6 +100,7 @@ jobs:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
 
   linux-python:
+    needs: wait-ecosystem
     runs-on: ubuntu-24.04
     container: "ghcr.io/geode-solutions/rhel:master"
     strategy:
@@ -148,6 +159,7 @@ jobs:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
 
   windows:
+    needs: wait-ecosystem
     runs-on: windows-2022
     steps:
       - name: Token

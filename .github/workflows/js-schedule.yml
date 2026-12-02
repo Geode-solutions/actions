@@ -19,7 +19,16 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  wait-ecosystem:
+    runs-on: ubuntu-slim
+    timeout-minutes: 70
+    steps:
+      - uses: Geode-solutions/actions/wait-ecosystem@master
+        with:
+          token: ${{ secrets.TOKEN }}
+
   config:
+    needs: wait-ecosystem
     uses: Geode-solutions/actions/.github/workflows/js-config.yml@master
     secrets: inherit
 

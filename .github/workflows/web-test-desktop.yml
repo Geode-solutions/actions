@@ -9,6 +9,14 @@ on:
       use_registry:
         type: boolean
         default: false
+      python:
+        description: "Whether the repository has a Python package, whose e2e folder drives the desktop app"
+        type: string
+        default: "false"
+      python_directory:
+        description: "Folder of the Python package, relative to the repository root"
+        type: string
+        default: "."
     secrets:
       APP_PRIVATE_KEY:
         required: false
@@ -108,6 +116,77 @@ jobs:
           shard_index: ${{ matrix.shard }}
           shard_total: 3
           prebuilt: ${{ !inputs.use_registry }}
+
+  # The e2e tests of the repository's Python package (e.g. a client of the app) against the app built above,
+  # given in $VEASE_FOLDER; skipped when the package has no e2e folder
+  test-desktop-python:
+    needs: build-desktop
+    if: ${{ inputs.python == 'true' && !inputs.use_registry }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-22.04, windows-2022]
+    steps:
+      - name: Token
+        uses: Geode-solutions/actions/install/token@master
+        id: token
+        with:
+          app-id: ${{ vars.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          token: ${{ secrets.TOKEN }}
+      - name: Checkout
+        uses: Geode-solutions/actions/install/checkout@master
+        with:
+          token: ${{ steps.token.outputs.token }}
+          branch: ${{ inputs.branch }}
+      - name: Find e2e tests
+        id: e2e
+        run: |
+          if [ -d "./${{ inputs.python_directory }}/e2e" ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          fi
+        shell: bash
+      - uses: actions/download-artifact@v8
+        if: steps.e2e.outputs.found == 'true'
+        with:
+          name: desktop-build-${{ runner.os }}
+      - name: Extract
+        if: steps.e2e.outputs.found == 'true'
+        run: |
+          tar --use-compress-program "zstd -d" -xf desktop-build.tar.zst
+          rm desktop-build.tar.zst
+          # github.workspace is a native path, which Python on Windows reads (not Git Bash's /d/a/...)
+          echo "VEASE_FOLDER=${{ github.workspace }}/$(ls -d release/0.0.0/*-unpacked)" >> "$GITHUB_ENV"
+        shell: bash
+      - uses: actions/setup-python@v6
+        if: steps.e2e.outputs.found == 'true'
+        with:
+          python-version: "3.12"
+      - name: Install OSMesa
+        if: steps.e2e.outputs.found == 'true'
+        uses: Geode-solutions/actions/install/osmesa@master
+      # Only the Linux system libraries Electron shares with Chromium
+      - name: Install Playwright
+        if: steps.e2e.outputs.found == 'true'
+        uses: Geode-solutions/actions/install/playwright@master
+        with:
+          deps_only: true
+      - name: Install package
+        if: steps.e2e.outputs.found == 'true'
+        run: |
+          # "./" makes pip read a folder: a bare name like "python" is a PyPI requirement
+          python -m pip install "./${{ inputs.python_directory }}" pytest
+        shell: bash
+      - name: Test on Linux
+        if: steps.e2e.outputs.found == 'true' && runner.os == 'Linux'
+        run: |
+          xvfb-run -a --server-args="-screen 0 1280x960x24" python -m pytest -v "./${{ inputs.python_directory }}/e2e"
+        shell: bash
+      - name: Test on Windows
+        if: steps.e2e.outputs.found == 'true' && runner.os == 'Windows'
+        run: |
+          python -m pytest -v "./${{ inputs.python_directory }}/e2e"
+        shell: bash
 
   # Installers built from the unpacked app, consumed by release-desktop in web-deploy-repository.yml
   package-desktop:

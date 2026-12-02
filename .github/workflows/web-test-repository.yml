@@ -205,6 +205,8 @@ jobs:
       repos: ${{ inputs.repos }}
       branch: ${{ inputs.branch }}
       use_registry: ${{ inputs.use_registry }}
+      python: ${{ inputs.python }}
+      python_directory: ${{ inputs.python_directory }}
     secrets: inherit
 
   test-extension:

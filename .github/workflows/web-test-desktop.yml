@@ -22,6 +22,10 @@ on:
         required: false
       TOKEN:
         required: true
+      GEODE_USER_EMAIL:
+        required: false
+      GEODE_USER_PASSWORD:
+        required: false
 
 jobs:
   # node_modules and unpacked app shared by the test shards and the installer packaging
@@ -112,6 +116,8 @@ jobs:
           repos: ${{ inputs.repos }}
           branch: ${{ inputs.branch }}
           token: ${{ steps.token.outputs.token }}
+          email: ${{ secrets.GEODE_USER_EMAIL }}
+          password: ${{ secrets.GEODE_USER_PASSWORD }}
           use_registry: ${{ inputs.use_registry }}
           shard_index: ${{ matrix.shard }}
           shard_total: 3
@@ -182,11 +188,17 @@ jobs:
         run: |
           xvfb-run -a --server-args="-screen 0 1280x960x24" python -m pytest -v "./${{ inputs.python_directory }}/e2e"
         shell: bash
+        env:
+          GEODE_USER_EMAIL: ${{ secrets.GEODE_USER_EMAIL }}
+          GEODE_USER_PASSWORD: ${{ secrets.GEODE_USER_PASSWORD }}
       - name: Test on Windows
         if: steps.e2e.outputs.found == 'true' && runner.os == 'Windows'
         run: |
           python -m pytest -v "./${{ inputs.python_directory }}/e2e"
         shell: bash
+        env:
+          GEODE_USER_EMAIL: ${{ secrets.GEODE_USER_EMAIL }}
+          GEODE_USER_PASSWORD: ${{ secrets.GEODE_USER_PASSWORD }}
 
   # Installers built from the unpacked app, consumed by release-desktop in web-deploy-repository.yml
   package-desktop:

@@ -19,6 +19,12 @@ inputs:
   token:
     type: string
     required: true
+  email:
+    description: "Account the e2e tests sign in with, exported as GEODE_USER_EMAIL"
+    type: string
+  password:
+    description: "Password of that account, exported as GEODE_USER_PASSWORD"
+    type: string
   shard_index:
     description: "1-based index of the Playwright shard to run, empty to run every test"
     type: string
@@ -76,11 +82,17 @@ runs:
       run: |
         xvfb-run -n 99 --server-args="-screen 0 1280x960x24" npm run test:e2e:browser ${{ steps.shard.outputs.args }}
       shell: bash
+      env:
+        GEODE_USER_EMAIL: ${{ inputs.email }}
+        GEODE_USER_PASSWORD: ${{ inputs.password }}
     - name: Test on Windows
       if: runner.os == 'Windows'
       run: |
         npm run test:e2e:browser ${{ steps.shard.outputs.args }}
       shell: bash
+      env:
+        GEODE_USER_EMAIL: ${{ inputs.email }}
+        GEODE_USER_PASSWORD: ${{ inputs.password }}
     - uses: actions/upload-artifact@v7
       if: ${{ !cancelled() }}
       with:

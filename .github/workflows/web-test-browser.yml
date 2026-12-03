@@ -14,6 +14,10 @@ on:
         required: false
       TOKEN:
         required: true
+      GEODE_USER_EMAIL:
+        required: false
+      GEODE_USER_PASSWORD:
+        required: false
 
 jobs:
   # Built workspace (node_modules, microservices, build output) shared by the test shards
@@ -95,6 +99,8 @@ jobs:
           repos: ${{ inputs.repos }}
           branch: ${{ inputs.branch }}
           token: ${{ steps.token.outputs.token }}
+          email: ${{ secrets.GEODE_USER_EMAIL }}
+          password: ${{ secrets.GEODE_USER_PASSWORD }}
           use_registry: ${{ inputs.use_registry }}
           shard_index: ${{ matrix.shard }}
           shard_total: 3

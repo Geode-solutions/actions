@@ -57,12 +57,12 @@ jobs:
     container: "ghcr.io/geode-solutions/rhel:master"
     strategy:
       matrix:
-        python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        python: ["3.11", "3.12", "3.13", "3.14", "3.15"]
         exclude:
-          - python: ${{ inputs.light && '3.10' || 'dummy' }}
           - python: ${{ inputs.light && '3.11' || 'dummy' }}
           - python: ${{ inputs.light && '3.12' || 'dummy' }}
           - python: ${{ inputs.light && '3.13' || 'dummy' }}
+          - python: ${{ inputs.light && '3.15' || 'dummy' }}
     env:
       CC: /opt/rh/gcc-toolset-14/root/usr/bin/gcc
       CXX: /opt/rh/gcc-toolset-14/root/usr/bin/g++
@@ -247,11 +247,11 @@ jobs:
           directory: ${{ inputs.directory }}
           version: ${{ inputs.version }}
           dependencies: ${{ steps.repos.outputs.path }}
-      - name: Wheel 3.10
+      - name: Wheel 3.15
         if: ${{ !inputs.light }}
         uses: Geode-solutions/actions/cpp-python-wheel@master
         with:
-          python: "3.10"
+          python: "3.15"
           name: ${{ inputs.name }}
           directory: ${{ inputs.directory }}
           version: ${{ inputs.version }}

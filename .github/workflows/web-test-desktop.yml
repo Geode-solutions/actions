@@ -17,6 +17,10 @@ on:
         description: "Folder of the Python package, relative to the repository root"
         type: string
         default: "."
+      shards:
+        description: "Number of test shards"
+        type: string
+        default: "3"
     secrets:
       APP_PRIVATE_KEY:
         required: false
@@ -28,6 +32,17 @@ on:
         required: false
 
 jobs:
+  # Shard indexes 1..shards, as a JSON list for the test matrix
+  shards:
+    runs-on: ubuntu-slim
+    outputs:
+      indexes: ${{ steps.indexes.outputs.indexes }}
+    steps:
+      - id: indexes
+        run: echo "indexes=[$(seq -s , 1 "$SHARDS")]" >> "$GITHUB_OUTPUT"
+        env:
+          SHARDS: ${{ inputs.shards }}
+
   # node_modules and unpacked app shared by the test shards and the installer packaging
   build-desktop:
     if: ${{ !inputs.use_registry }}
@@ -79,14 +94,14 @@ jobs:
           compression-level: 0
 
   test-desktop:
-    needs: build-desktop
+    needs: [build-desktop, shards]
     # Also runs when build is skipped (use_registry): the published app is tested instead
-    if: ${{ !cancelled() && needs.build-desktop.result != 'failure' }}
+    if: ${{ !cancelled() && needs.build-desktop.result != 'failure' && needs.shards.result == 'success' }}
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
         os: [ubuntu-22.04, windows-2022]
-        shard: [1, 2, 3]
+        shard: ${{ fromJSON(needs.shards.outputs.indexes) }}
     steps:
       - name: Token
         uses: Geode-solutions/actions/install/token@master
@@ -120,7 +135,7 @@ jobs:
           password: ${{ secrets.GEODE_USER_PASSWORD }}
           use_registry: ${{ inputs.use_registry }}
           shard_index: ${{ matrix.shard }}
-          shard_total: 3
+          shard_total: ${{ inputs.shards }}
           prebuilt: ${{ !inputs.use_registry }}
 
   # The e2e tests of the repository's Python package (e.g. a client of the app) against the app built above,

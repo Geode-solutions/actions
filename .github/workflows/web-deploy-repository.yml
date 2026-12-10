@@ -265,22 +265,21 @@ jobs:
         with:
           name: desktop-${{ runner.os }}
           path: release/0.0.0
-      - parallel:
-          - name: Install dependencies
-            if: steps.artifact.outcome != 'success'
-            uses: Geode-solutions/actions/install/node-dependencies@master
-            with:
-              repos: ${{ inputs.repos }}
-              branch: ${{ inputs.branch }}
-              token: ${{ steps.token.outputs.token }}
-              use_registry: ${{ inputs.use_registry }}
-          - name: Install Microservices
-            if: steps.artifact.outcome != 'success'
-            uses: Geode-solutions/actions/install/microservices@master
-            with:
-              repos: ${{ inputs.repos }}
-              branch: ${{ inputs.branch }}
-              token: ${{ steps.token.outputs.token }}
+      - name: Install dependencies
+        if: steps.artifact.outcome != 'success'
+        uses: Geode-solutions/actions/install/node-dependencies@master
+        with:
+          repos: ${{ inputs.repos }}
+          branch: ${{ inputs.branch }}
+          token: ${{ steps.token.outputs.token }}
+          use_registry: ${{ inputs.use_registry }}
+      - name: Install Microservices
+        if: steps.artifact.outcome != 'success'
+        uses: Geode-solutions/actions/install/microservices@master
+        with:
+          repos: ${{ inputs.repos }}
+          branch: ${{ inputs.branch }}
+          token: ${{ steps.token.outputs.token }}
       - name: Azure Artifact Signing
         if: steps.artifact.outcome != 'success'
         uses: Geode-solutions/actions/install/azure-sign@master
@@ -339,22 +338,21 @@ jobs:
           fi
           rm -rf extension-package
         shell: bash
-      - parallel:
-          - name: Install dependencies
-            if: steps.packaged.outputs.reused != 'true'
-            uses: Geode-solutions/actions/install/node-dependencies@master
-            with:
-              repos: ${{ inputs.repos }}
-              branch: ${{ inputs.branch }}
-              token: ${{ steps.token.outputs.token }}
-              use_registry: ${{ inputs.use_registry }}
-          - name: Install Microservices
-            if: steps.packaged.outputs.reused != 'true'
-            uses: Geode-solutions/actions/install/microservices@master
-            with:
-              repos: ${{ inputs.repos }}
-              branch: ${{ inputs.branch }}
-              token: ${{ steps.token.outputs.token }}
+      - name: Install dependencies
+        if: steps.packaged.outputs.reused != 'true'
+        uses: Geode-solutions/actions/install/node-dependencies@master
+        with:
+          repos: ${{ inputs.repos }}
+          branch: ${{ inputs.branch }}
+          token: ${{ steps.token.outputs.token }}
+          use_registry: ${{ inputs.use_registry }}
+      - name: Install Microservices
+        if: steps.packaged.outputs.reused != 'true'
+        uses: Geode-solutions/actions/install/microservices@master
+        with:
+          repos: ${{ inputs.repos }}
+          branch: ${{ inputs.branch }}
+          token: ${{ steps.token.outputs.token }}
       - name: Package
         if: steps.packaged.outputs.reused != 'true'
         run: |

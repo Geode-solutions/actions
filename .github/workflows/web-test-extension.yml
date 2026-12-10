@@ -38,20 +38,19 @@ jobs:
         with:
           token: ${{ steps.token.outputs.token }}
           branch: ${{ inputs.branch }}
-      - parallel:
-          - name: Install dependencies
-            uses: Geode-solutions/actions/install/node-dependencies@master
-            with:
-              repos: ${{ inputs.repos }}
-              branch: ${{ inputs.branch }}
-              token: ${{ steps.token.outputs.token }}
-              use_registry: ${{ inputs.use_registry }}
-          - name: Install Microservices
-            uses: Geode-solutions/actions/install/microservices@master
-            with:
-              repos: ${{ inputs.repos }}
-              branch: ${{ inputs.branch }}
-              token: ${{ steps.token.outputs.token }}
+      - name: Install dependencies
+        uses: Geode-solutions/actions/install/node-dependencies@master
+        with:
+          repos: ${{ inputs.repos }}
+          branch: ${{ inputs.branch }}
+          token: ${{ steps.token.outputs.token }}
+          use_registry: ${{ inputs.use_registry }}
+      - name: Install Microservices
+        uses: Geode-solutions/actions/install/microservices@master
+        with:
+          repos: ${{ inputs.repos }}
+          branch: ${{ inputs.branch }}
+          token: ${{ steps.token.outputs.token }}
       - name: Build
         run: |
           npm run package

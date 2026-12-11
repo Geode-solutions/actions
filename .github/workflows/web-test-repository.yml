@@ -37,6 +37,10 @@ on:
       extension:
         type: string
         required: true
+      shards:
+        description: "Number of shards of the browser, desktop and extension tests"
+        type: string
+        default: "3"
       use_registry:
         type: boolean
         default: false
@@ -168,6 +172,7 @@ jobs:
     uses: Geode-solutions/actions/.github/workflows/web-test-browser.yml@master
     with:
       repos: ${{ inputs.repos }}
+      shards: ${{ inputs.shards }}
       branch: ${{ inputs.branch }}
       use_registry: ${{ inputs.use_registry }}
     secrets: inherit
@@ -203,6 +208,7 @@ jobs:
     uses: Geode-solutions/actions/.github/workflows/web-test-desktop.yml@master
     with:
       repos: ${{ inputs.repos }}
+      shards: ${{ inputs.shards }}
       branch: ${{ inputs.branch }}
       use_registry: ${{ inputs.use_registry }}
       python: ${{ inputs.python }}
@@ -214,6 +220,7 @@ jobs:
     uses: Geode-solutions/actions/.github/workflows/web-test-extension.yml@master
     with:
       repos: ${{ inputs.repos }}
+      shards: ${{ inputs.shards }}
       branch: ${{ inputs.branch }}
       use_registry: ${{ inputs.use_registry }}
     secrets: inherit

@@ -9,6 +9,10 @@ on:
       use_registry:
         type: boolean
         default: false
+      shards:
+        description: "Number of test shards"
+        type: string
+        default: "3"
     secrets:
       APP_PRIVATE_KEY:
         required: false
@@ -18,6 +22,17 @@ on:
         required: false
 
 jobs:
+  # Shard indexes 1..shards, as a JSON list for the test matrix
+  shards:
+    runs-on: ubuntu-slim
+    outputs:
+      indexes: ${{ steps.indexes.outputs.indexes }}
+    steps:
+      - id: indexes
+        run: echo "indexes=[$(seq -s , 1 "$SHARDS")]" >> "$GITHUB_OUTPUT"
+        env:
+          SHARDS: ${{ inputs.shards }}
+
   # Built workspace (node_modules, microservices, packaged extension) shared by the test shards,
   # and the packaged extension alone for release-extension in web-deploy-repository.yml
   build-extension:
@@ -75,12 +90,12 @@ jobs:
           if-no-files-found: error
 
   test-extension:
-    needs: build-extension
+    needs: [build-extension, shards]
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
         os: [ubuntu-22.04, windows-2022]
-        shard: [1, 2, 3]
+        shard: ${{ fromJSON(needs.shards.outputs.indexes) }}
     steps:
       - name: Token
         uses: Geode-solutions/actions/install/token@master
@@ -105,6 +120,6 @@ jobs:
           token: ${{ steps.token.outputs.token }}
           use_registry: ${{ inputs.use_registry }}
           shard_index: ${{ matrix.shard }}
-          shard_total: 3
+          shard_total: ${{ inputs.shards }}
           prebuilt: true
           license: ${{ secrets.GEODE_CI_LICENSE }}

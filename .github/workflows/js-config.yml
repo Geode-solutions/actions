@@ -26,6 +26,8 @@ on:
         value: ${{ jobs.js-config.outputs.python }}
       python_directory:
         value: ${{ jobs.js-config.outputs.python_directory }}
+      shards:
+        value: ${{ jobs.js-config.outputs.shards }}
     secrets:
       APP_PRIVATE_KEY:
         required: false
@@ -44,6 +46,7 @@ jobs:
       docker: ${{ steps.config.outputs.docker }}
       python: ${{ steps.config.outputs.python }}
       python_directory: ${{ steps.config.outputs.python_directory }}
+      shards: ${{ steps.config.outputs.shards }}
     steps:
       - name: Token
         uses: Geode-solutions/actions/install/token@master
@@ -74,7 +77,9 @@ jobs:
               docker: false,
               // A Python package released with the JS one, e.g. a client of the app
               python: false,
-              python_directory: '.'
+              python_directory: '.',
+              // Number of shards of the browser, desktop and extension tests
+              shards: 3
             };
             const fullRepo = '${{ inputs.repo }}'
             const repoName = fullRepo.split('/')[1];

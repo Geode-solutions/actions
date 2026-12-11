@@ -329,7 +329,7 @@ jobs:
         if: steps.artifact.outcome == 'success'
         run: |
           vext=$(ls extension-package/*.vext)
-          version=$(unzip -p "$vext" metadata.json | jq -r .version)
+          version=$(7z e -so "$vext" metadata.json | jq -r .version)
           if [ "$version" == "${{ inputs.version }}" ]; then
             mv "$vext" .
             echo "reused=true" >> "$GITHUB_OUTPUT"

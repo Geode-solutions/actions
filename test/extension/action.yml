@@ -23,6 +23,12 @@ inputs:
     description: "Content of the Geode license, given to the tests in GEODE_LICENSE_DATA"
     type: string
     required: false
+  email:
+    description: "Account the e2e tests sign in with, exported as GEODE_USER_EMAIL"
+    type: string
+  password:
+    description: "Password of that account, exported as GEODE_USER_PASSWORD"
+    type: string
   shard_index:
     description: "1-based index of the Playwright shard to run, empty to run every test"
     type: string
@@ -92,6 +98,8 @@ runs:
       env:
         DESKTOP_EXECUTABLE_PATH: "${{ github.workspace }}/desktop_app"
         GEODE_LICENSE_DATA: ${{ inputs.license }}
+        GEODE_USER_EMAIL: ${{ inputs.email }}
+        GEODE_USER_PASSWORD: ${{ inputs.password }}
     - name: Test on Windows
       if: runner.os == 'Windows'
       run: |
@@ -100,6 +108,8 @@ runs:
       env:
         DESKTOP_EXECUTABLE_PATH: "${{ github.workspace }}/desktop_app"
         GEODE_LICENSE_DATA: ${{ inputs.license }}
+        GEODE_USER_EMAIL: ${{ inputs.email }}
+        GEODE_USER_PASSWORD: ${{ inputs.password }}
     - uses: actions/upload-artifact@v7
       if: ${{ !cancelled() }}
       with:

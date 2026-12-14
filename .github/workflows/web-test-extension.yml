@@ -20,6 +20,10 @@ on:
         required: true
       GEODE_CI_LICENSE:
         required: false
+      GEODE_USER_EMAIL:
+        required: false
+      GEODE_USER_PASSWORD:
+        required: false
 
 jobs:
   # Shard indexes 1..shards, as a JSON list for the test matrix
@@ -123,3 +127,5 @@ jobs:
           shard_total: ${{ inputs.shards }}
           prebuilt: true
           license: ${{ secrets.GEODE_CI_LICENSE }}
+          email: ${{ secrets.GEODE_USER_EMAIL }}
+          password: ${{ secrets.GEODE_USER_PASSWORD }}

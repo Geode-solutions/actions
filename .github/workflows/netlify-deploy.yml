@@ -1,0 +1,141 @@
+# Trigger the Netlify build of a branch, follow it, and notify Slack when it fails.
+# The job stays green on a failed build: the release itself is fine, and a red one
+# would make js-deploy.yml post a second Slack message.
+on:
+  workflow_call:
+    inputs:
+      branch:
+        description: "Branch to build: next or master"
+        type: string
+        required: true
+      timeout_minutes:
+        description: "How long to wait for the end of the build"
+        type: number
+        default: 20
+    secrets:
+      NETLIFY_NEXT_HOOK:
+        required: false
+      NETLIFY_MASTER_HOOK:
+        required: false
+      NETLIFY_SITE_ID:
+        required: false
+      NETLIFY_TOKEN:
+        required: false
+      SLACK_WEBHOOK_URL:
+        required: true
+
+jobs:
+  netlify:
+    runs-on: ubuntu-slim
+    steps:
+      - name: Build and notify
+        uses: actions/github-script@v8
+        env:
+          BRANCH: ${{ inputs.branch }}
+          TIMEOUT_MINUTES: ${{ inputs.timeout_minutes }}
+          NEXT_HOOK: ${{ secrets.NETLIFY_NEXT_HOOK }}
+          MASTER_HOOK: ${{ secrets.NETLIFY_MASTER_HOOK }}
+          SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          NETLIFY_TOKEN: ${{ secrets.NETLIFY_TOKEN }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        with:
+          script: |
+            const { BRANCH, TIMEOUT_MINUTES, NEXT_HOOK, MASTER_HOOK, SITE_ID, NETLIFY_TOKEN, SLACK_WEBHOOK_URL } = process.env
+            const HOOK = { next: NEXT_HOOK, master: MASTER_HOOK }[BRANCH]
+            const run_url = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`
+            const POLL_MS = 15_000
+            const CLOCK_MARGIN_MS = 10_000
+            const REQUEST_TIMEOUT_MS = 30_000
+
+            async function request(name, url, options = {}) {
+              const response = await fetch(url, {
+                ...options,
+                signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+              })
+              if (!response.ok) {
+                throw new Error(`${name}: HTTP ${response.status}`)
+              }
+              return response
+            }
+
+            async function find_deploy(since) {
+              const response = await request(
+                'Netlify API',
+                `https://api.netlify.com/api/v1/sites/${SITE_ID}/deploys?branch=${encodeURIComponent(BRANCH)}&per_page=20`,
+                { headers: { Authorization: `Bearer ${NETLIFY_TOKEN}` } }
+              )
+              const deploys = await response.json()
+              // Each push also creates a deploy in error, canceled by the ignore command of
+              // netlify.toml: only the ones of the build hooks are real builds.
+              // Newest first: the last match is the first deploy created after the trigger.
+              return deploys.findLast(
+                (deploy) =>
+                  deploy.branch === BRANCH &&
+                  deploy.title?.startsWith('Deploy triggered by hook') &&
+                  Date.parse(deploy.created_at) >= since
+              )
+            }
+
+            async function wait_deploy(since) {
+              const deadline = Date.now() + Number(TIMEOUT_MINUTES) * 60_000
+              let deploy
+              let last_error
+              while (Date.now() < deadline) {
+                await new Promise((resolve) => setTimeout(resolve, POLL_MS))
+                try {
+                  deploy = (await find_deploy(since)) ?? deploy
+                  last_error = undefined
+                } catch (error) {
+                  // Netlify API hiccup: retried until the deadline
+                  last_error = error
+                  core.info(error.message)
+                }
+                if (['ready', 'error'].includes(deploy?.state)) {
+                  return { deploy }
+                }
+                core.info(`Deploy ${deploy?.id ?? 'not found yet'}: ${deploy?.state ?? 'waiting'}`)
+              }
+              const reason = last_error?.message ?? (deploy ? `still ${deploy.state}` : 'deploy not found')
+              return { deploy, problem: `no result after ${TIMEOUT_MINUTES} min (${reason})` }
+            }
+
+            async function build() {
+              if (!HOOK) {
+                return { problem: 'no build hook secret for this branch' }
+              }
+              const since = Date.now() - CLOCK_MARGIN_MS
+              try {
+                await request(
+                  'Netlify build hook',
+                  `https://api.netlify.com/build_hooks/${HOOK}?clear_cache=true`,
+                  {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: '{}'
+                  }
+                )
+              } catch (error) {
+                return { problem: `build not triggered (${error.message})` }
+              }
+              const { deploy, problem } = await wait_deploy(since)
+              if (deploy?.state === 'error') {
+                return { deploy, problem: deploy.error_message || 'build failed' }
+              }
+              return { deploy, problem }
+            }
+
+            const { deploy, problem } = await build()
+            const deploy_url = deploy && `${deploy.admin_url}/deploys/${deploy.id}`
+            if (!problem) {
+              core.info(`Netlify deploy ready: ${deploy_url}`)
+              return
+            }
+            core.warning(`Netlify deploy of ${BRANCH}: ${problem}`)
+            const links = [deploy_url, run_url].filter(Boolean).join('\n')
+            await request('Slack webhook', SLACK_WEBHOOK_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                text: `:x: ${context.repo.repo} (${BRANCH}): Netlify deploy failed\n${problem}\n${links}`
+              })
+            })

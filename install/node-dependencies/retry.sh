@@ -5,8 +5,10 @@ retry() {
   local n=1 max=3 delay=15 log status
   log=$(mktemp)
   while true; do
-    "$@" 2>&1 | tee "$log"
-    status=${PIPESTATUS[0]}
+    # The steps run with `bash -e -o pipefail`: a failing command piped to tee would end the shell before the retry
+    status=0
+    "$@" > "$log" 2>&1 || status=$?
+    cat "$log"
     if [ "$status" -eq 0 ]; then
       rm -f "$log"
       return 0

@@ -56,8 +56,14 @@ runs:
                 continue
               fi
               echo "Package: $package"
-              # Same release as wait-registry: a second PyPI query can hit a mirror that does not list it yet
-              tag=$(gh api "repos/Geode-solutions/$package/releases?per_page=30" --jq '[.[] | select(.tag_name | test("^v[0-9]"))][0].tag_name' 2>/dev/null || true)
+              # Same release as wait-registry: a second PyPI query can hit a mirror that does not list it yet.
+              # The repository is the package name, or the name without its geode- prefix (geode-style from Style)
+              tag=""
+              for repo in "$package" "${package#geode-}"; do
+                # gh api prints the error body on stdout: drop it when the call fails
+                tag=$(gh api "repos/Geode-solutions/$repo/releases?per_page=30" --jq '[.[] | select(.tag_name | test("^v[0-9]"))][0].tag_name' 2>/dev/null) || tag=""
+                [ -n "$tag" ] && break
+              done
               if [ -n "$tag" ]; then
                 # v1.2.3-rc.4 is published as 1.2.3rc4
                 full_version=$(echo "${tag#v}" | sed -E 's/-rc\.([0-9]+)$/rc\1/')

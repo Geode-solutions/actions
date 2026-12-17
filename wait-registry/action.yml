@@ -25,7 +25,15 @@ runs:
           content=$(gh api "repos/$GITHUB_REPOSITORY/contents/$1?ref=$GITHUB_REF_NAME" --jq .content 2>/dev/null) || return 0
           echo "$content" | base64 -d
         }
-        # Package names are the repository names (lowercase on PyPI, @geode scope on npm)
+        # Latest v* tag of a repository, empty without release or without such a repository
+        # (gh api prints the error body on stdout, so it is dropped when the call fails)
+        latest_tag() {
+          local tag
+          tag=$(gh api "repos/Geode-solutions/$1/releases?per_page=30" --jq '[.[] | select(.tag_name | test("^v[0-9]"))][0].tag_name' 2>/dev/null) || tag=""
+          echo "$tag"
+        }
+        # Package names are the repository names (lowercase on PyPI, @geode scope on npm), or the repository
+        # name with a geode- prefix where it alone is too generic for PyPI (geode-style from Style)
         if [ "$REGISTRY" == "pypi" ]; then
           packages=$(get_file requirements-internal.in)
         else
@@ -34,9 +42,11 @@ runs:
         deadline=$((SECONDS + TIMEOUT))
         for package in $packages; do
           repo=${package#@geode/}
-          # A package published under another name than its repository (geode-style from Style) has no
-          # repository of its name: skip it like a package without a release, as pip-compile does
-          tag=$(gh api "repos/Geode-solutions/$repo/releases?per_page=30" --jq '[.[] | select(.tag_name | test("^v[0-9]"))][0].tag_name' 2>/dev/null) || tag=""
+          tag=$(latest_tag "$repo")
+          if [ -z "$tag" ] && [ "$repo" != "${repo#geode-}" ]; then
+            repo=${repo#geode-}
+            tag=$(latest_tag "$repo")
+          fi
           if [ -z "$tag" ]; then
             echo "$package: no release found in Geode-solutions/$repo, skipping"
             continue

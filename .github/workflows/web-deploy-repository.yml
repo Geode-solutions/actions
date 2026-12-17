@@ -414,15 +414,11 @@ jobs:
       GOOGLE_CLOUD_PROJECT_ID: ${{secrets.GOOGLE_CLOUD_PROJECT_ID}}
 
   release-cloud:
-    if: inputs.cloud == 'true'
-    runs-on: ubuntu-22.04
-    steps:
-      - name: Publish Next
-        if: ${{ inputs.branch == 'next' }}
-        run: curl -X POST -d {} https://api.netlify.com/build_hooks/${{ secrets.NETLIFY_NEXT_HOOK }}?clear_cache=true
-      - name: Publish Master
-        if: ${{ inputs.branch == 'master' }}
-        run: curl -X POST -d {} https://api.netlify.com/build_hooks/${{ secrets.NETLIFY_MASTER_HOOK }}?clear_cache=true
+    if: ${{ inputs.cloud == 'true' && (inputs.branch == 'next' || inputs.branch == 'master') }}
+    uses: Geode-solutions/actions/.github/workflows/netlify-deploy.yml@master
+    with:
+      branch: ${{ inputs.branch }}
+    secrets: inherit
 
   notify:
     if: ${{ !failure() && !cancelled() }}

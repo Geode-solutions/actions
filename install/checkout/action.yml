@@ -31,8 +31,23 @@ runs:
       id: branch
       run: |
         # git protocol instead of the REST API: does not count against the API rate limit
+        # exit code 2 of ls-remote: the branch does not exist. Any other failure (network, SSL timeout)
+        # is retried, then fails the step: a silent fallback would test another branch
         branch_exists() {
-          [ -n "$1" ] && git ls-remote --exit-code --heads "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ inputs.repo }}.git" "refs/heads/$1" > /dev/null
+          [ -n "$1" ] || return 1
+          local attempt status
+          for attempt in 1 2 3; do
+            status=0
+            timeout 60 git ls-remote --exit-code --heads "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ inputs.repo }}.git" "refs/heads/$1" > /dev/null || status=$?
+            case "$status" in
+              0) return 0 ;;
+              2) return 1 ;;
+            esac
+            echo "git ls-remote failed (exit $status), attempt $attempt/3" >&2
+            sleep $((attempt * 10))
+          done
+          echo "::error::cannot list the branches of ${{ inputs.repo }}" >&2
+          exit 1
         }
         if branch_exists "${{ inputs.branch }}"; then
           echo "found branch ${{ inputs.branch }}"

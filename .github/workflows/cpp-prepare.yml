@@ -10,7 +10,8 @@ on:
 
 jobs:
   prepare:
-    runs-on: ubuntu-24.04
+    # ubuntu-26.04: its apt doxygen (1.15) matches the one used to generate the Python docstrings locally
+    runs-on: ubuntu-26.04
     outputs:
       changes_detected: ${{ steps.commit.outputs.changes_detected }}
     steps:
@@ -29,6 +30,21 @@ jobs:
             .releaserc .releaserc
             version.rc.in cmake/version.rc.in
             .gitattributes .gitattributes
+      # Python docstrings generated from the C++ header comments, only in repos that commit the generated header.
+      # The generator comes from the repo itself (OpenGeode) or from OpenGeode's next branch
+      - name: Generate the Python docstrings
+        if: hashFiles('bindings/python/src/docstrings.hpp') != ''
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends doxygen
+          doxygen --version
+          generator=cmake/generate_docstrings.py
+          if [ ! -f "$generator" ]; then
+            generator="$RUNNER_TEMP/generate_docstrings.py"
+            curl -fsSL -o "$generator" https://raw.githubusercontent.com/Geode-solutions/OpenGeode/next/cmake/generate_docstrings.py
+          fi
+          python3 "$generator" --source-dir . --output bindings/python/src/docstrings.hpp
+        shell: bash
       - uses: DoozyX/clang-format-lint-action@master
         with:
           extensions: "hpp,cpp"

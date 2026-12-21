@@ -31,11 +31,13 @@ jobs:
             version.rc.in cmake/version.rc.in
             .gitattributes .gitattributes
       # Python docstrings generated from the C++ header comments, only in repos that commit the generated header.
-      # The generator comes from the repo itself (OpenGeode) or from OpenGeode's branch matching the target
+      # The generator comes from the repo itself (OpenGeode), else from OpenGeode's branch of the same name as
+      # the branch tested (as the CI takes the upstream builds), else from OpenGeode's branch matching the target
       # branch (the base branch of a pull request, else the branch of the run): next for next, else master
       - name: Generate the Python docstrings
         if: hashFiles('bindings/python/src/docstrings.hpp') != ''
         env:
+          HEAD_BRANCH: ${{ github.head_ref || github.ref_name }}
           TARGET_BRANCH: ${{ github.base_ref || github.ref_name }}
         run: |
           sudo apt-get -o Acquire::Retries=3 update
@@ -48,8 +50,14 @@ jobs:
               branch=next
             fi
             generator="$RUNNER_TEMP/generate_docstrings.py"
-            curl --retry 3 --retry-all-errors -fsSL -o "$generator" \
-              "https://raw.githubusercontent.com/Geode-solutions/OpenGeode/$branch/cmake/generate_docstrings.py"
+            source=https://raw.githubusercontent.com/Geode-solutions/OpenGeode
+            if curl --retry 3 -fsSL -o "$generator" "$source/$HEAD_BRANCH/cmake/generate_docstrings.py"; then
+              echo "Generator of OpenGeode $HEAD_BRANCH"
+            else
+              curl --retry 3 --retry-all-errors -fsSL -o "$generator" \
+                "$source/$branch/cmake/generate_docstrings.py"
+              echo "Generator of OpenGeode $branch"
+            fi
           fi
           python3 "$generator" --source-dir . --output bindings/python/src/docstrings.hpp
         shell: bash

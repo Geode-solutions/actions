@@ -21,7 +21,8 @@ jobs:
 
   sleep:
     needs: config
-    runs-on: ubuntu-slim
+    # ubuntu-slim stops jobs after 15 minutes, less than the timeout of wait-registry
+    runs-on: ubuntu-24.04
     steps:
       - name: Token
         uses: Geode-solutions/actions/install/token@master

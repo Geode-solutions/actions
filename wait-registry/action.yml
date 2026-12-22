@@ -10,9 +10,9 @@ inputs:
     type: string
     required: true
   timeout:
-    description: "Maximum waiting time in seconds, the job continues with a warning afterwards"
+    description: "Maximum waiting time in seconds, the step fails afterwards"
     type: string
-    default: "300"
+    default: "1800"
 
 runs:
   using: "composite"
@@ -39,6 +39,8 @@ runs:
         else
           packages=$(get_file package.json | jq -r '(.dependencies // {}) + (.devDependencies // {}) | to_entries[] | select(.value == "0.0.0") | .key')
         fi
+        # Going on without a dependency would build with its previous release: fail while nothing is released yet
+        missing=0
         deadline=$((SECONDS + TIMEOUT))
         for package in $packages; do
           repo=${package#@geode/}
@@ -64,7 +66,8 @@ runs:
             fi
           do
             if [ $SECONDS -ge $deadline ]; then
-              echo "::warning::$package $version still not available on $REGISTRY"
+              echo "::error::$package $version still not available on $REGISTRY"
+              missing=1
               continue 2
             fi
             echo "$package: waiting for $version"
@@ -72,6 +75,7 @@ runs:
           done
           echo "$package: $version available"
         done
+        exit $missing
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.token }}

@@ -27,7 +27,7 @@ on:
 
 jobs:
   wait-ecosystem:
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-24.04
     timeout-minutes: 70
     steps:
       - uses: Geode-solutions/actions/wait-ecosystem@master

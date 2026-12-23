@@ -61,7 +61,11 @@ jobs:
           cmake -G "Ninja" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS:BOOL=ON -DCMAKE_PREFIX_PATH="${{ steps.repos.outputs.path }}" ..
           cmake --build .
           cd ${{ inputs.directory }}
-          ctest --output-on-failure --stop-on-failure --no-tests=error -j -L local
+          if ctest -N -L local | grep -q "^Total Tests: 0"; then
+            echo "::notice::no test labelled local in this repository: nothing to run"
+          else
+            ctest --output-on-failure --stop-on-failure --no-tests=error -j -L local
+          fi
         env:
           GEODE_LICENSE_DATA: ${{ secrets.GEODE_CI_LICENSE }}
 

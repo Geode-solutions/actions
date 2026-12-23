@@ -55,7 +55,19 @@ jobs:
           license: ${{ secrets.GEODE_CI_LICENSE }}
           token: ${{ secrets.TOKEN }}
       - name: Push Docker image to ghcr.io
-        run: docker push ${{ steps.docker.outputs.image }}
+        # Registries transiently fail a push (e.g. "unknown blob" from ghcr.io) after the release is
+        # already published: push again, the layers already uploaded are skipped
+        run: |
+          max_attempts=5
+          for attempt in $(seq 1 $max_attempts); do
+            docker push "$IMAGE" && exit 0
+            echo "Push of $IMAGE failed (attempt $attempt/$max_attempts)"
+            if [ "$attempt" -lt "$max_attempts" ]; then sleep $((attempt * 15)); fi
+          done
+          echo "::error::cannot push $IMAGE"
+          exit 1
+        env:
+          IMAGE: ${{ steps.docker.outputs.image }}
       - name: Tag and push to Google Artifact Registry
         if: ${{ inputs.google }}
         run: |
@@ -64,4 +76,11 @@ jobs:
           GAR_FULL_IMAGE="europe-west9-docker.pkg.dev/${{ secrets.GOOGLE_CLOUD_PROJECT_ID }}/github/$repo:${{ inputs.tag }}"
           echo "Tagging image for GAR: $GAR_FULL_IMAGE"
           docker tag ${{ steps.docker.outputs.image }} $GAR_FULL_IMAGE
-          docker push $GAR_FULL_IMAGE
+          max_attempts=5
+          for attempt in $(seq 1 $max_attempts); do
+            docker push "$GAR_FULL_IMAGE" && exit 0
+            echo "Push of $GAR_FULL_IMAGE failed (attempt $attempt/$max_attempts)"
+            if [ "$attempt" -lt "$max_attempts" ]; then sleep $((attempt * 15)); fi
+          done
+          echo "::error::cannot push $GAR_FULL_IMAGE"
+          exit 1

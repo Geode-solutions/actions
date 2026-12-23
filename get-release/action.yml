@@ -30,6 +30,10 @@ inputs:
     description: "selection output of a previous call: reuses its releases and assets instead of querying the GitHub API"
     required: false
     default: ""
+  wait:
+    description: "seconds to wait for a selected release to have an asset matching file (0: do not wait and download nothing when there is none)"
+    required: false
+    default: "0"
 outputs:
   path:
     description: "path of the extracted asset"

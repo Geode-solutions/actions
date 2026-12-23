@@ -27,6 +27,8 @@ function excludeWorkspaceFromDefender() {
   }
 }
 
+const WAIT_POLL_MS = 30000;
+
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -301,6 +303,7 @@ function main() {
       const branch = core.getInput("branch");
       const base = core.getInput("base");
       const download = core.getInput("download") !== "false";
+      const wait_seconds = Number(core.getInput("wait") || 0);
       const selection = JSON.parse(core.getInput("selection") || "{}");
       const new_selection = {};
       const octokit = new Octokit({ auth: token });
@@ -318,8 +321,32 @@ function main() {
         let promise = new Promise(function (resolve, reject) {
           console.log("Looking for repository:", repo);
           getRelease(octokit, selection, owner, repo, branch, base)
-            .then(async ({ release_id, assets }) => {
-              const filtered_assets = assets.filter((asset) => asset.name.includes(file));
+            .then(async (selected) => {
+              let { release_id, assets } = selected;
+              let filtered_assets = assets.filter((asset) => asset.name.includes(file));
+              if (download && wait_seconds > 0 && !filtered_assets.length) {
+                // A release is published before its assets are uploaded: wait for them
+                const deadline = Date.now() + wait_seconds * 1000;
+                while (!filtered_assets.length && Date.now() < deadline) {
+                  console.log(`No asset matching "${file}" in ${repo} yet, waiting...`);
+                  await sleep(WAIT_POLL_MS);
+                  const listed = await apiWithRetry(`listReleaseAssets ${repo}`, () =>
+                    octokit.repos.listReleaseAssets({ owner, repo, release_id, per_page: 100 }),
+                  );
+                  assets = listed.data.map(({ name, url, size, updated_at }) => ({
+                    name,
+                    url,
+                    size,
+                    updated_at,
+                  }));
+                  filtered_assets = assets.filter((asset) => asset.name.includes(file));
+                }
+                if (!filtered_assets.length) {
+                  throw new Error(
+                    `No asset matching "${file}" in the release ${release_id} of ${repo} after ${wait_seconds}s`,
+                  );
+                }
+              }
               new_selection[`${owner}/${repo}`] = { release_id, assets: filtered_assets };
               if (!download) {
                 // Identifies the selected build: assets re-uploaded with --clobber keep the release id

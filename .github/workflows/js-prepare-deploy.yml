@@ -1,5 +1,9 @@
 on:
   workflow_call:
+    outputs:
+      new_release:
+        description: "Whether the deploy will publish a new release"
+        value: ${{ jobs.semantic-release.outputs.new_release }}
     secrets:
       APP_PRIVATE_KEY:
         required: false

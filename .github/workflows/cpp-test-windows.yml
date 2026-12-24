@@ -96,8 +96,10 @@ jobs:
         run: |
           $old_path = "${{ steps.repos.outputs.path }}"
           $bin_path = $old_path.replace(";", "\bin;")
+          if ($old_path) { $bin_path += "\bin" }
           echo "bin=$bin_path" >> $env:GITHUB_OUTPUT
           $share_path = $old_path.replace(";", "\share;")
+          if ($old_path) { $share_path += "\share" }
           echo "share=$share_path" >> $env:GITHUB_OUTPUT
       - uses: TheMrMilchmann/setup-msvc-dev@v4
         with:

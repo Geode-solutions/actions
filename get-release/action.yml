@@ -34,6 +34,10 @@ inputs:
     description: "seconds to wait for a selected release to have an asset matching file (0: do not wait and download nothing when there is none)"
     required: false
     default: "0"
+  required:
+    description: "true fails when a selected release has no asset matching file, false skips it. Only used when downloading"
+    required: false
+    default: "false"
 outputs:
   path:
     description: "path of the extracted asset"

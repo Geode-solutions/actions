@@ -304,6 +304,7 @@ function main() {
       const base = core.getInput("base");
       const download = core.getInput("download") !== "false";
       const wait_seconds = Number(core.getInput("wait") || 0);
+      const required = core.getInput("required") === "true";
       const selection = JSON.parse(core.getInput("selection") || "{}");
       const new_selection = {};
       const octokit = new Octokit({ auth: token });
@@ -346,6 +347,15 @@ function main() {
                     `No asset matching "${file}" in the release ${release_id} of ${repo} after ${wait_seconds}s`,
                   );
                 }
+              }
+              if (download && required && !filtered_assets.length) {
+                // e.g. a branch release whose job publishing this asset failed
+                const release = await apiWithRetry(`getRelease ${repo}`, () =>
+                  octokit.repos.getRelease({ owner, repo, release_id }),
+                );
+                throw new Error(
+                  `No asset matching "${file}" in the release "${release.data.name}" of ${repo}: ${release.data.html_url}`,
+                );
               }
               new_selection[`${owner}/${repo}`] = { release_id, assets: filtered_assets };
               if (!download) {

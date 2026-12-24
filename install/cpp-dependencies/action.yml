@@ -77,3 +77,4 @@ runs:
         token: ${{ inputs.token }}
         branch: ${{ inputs.branch }}
         selection: ${{ inputs.releases }}
+        required: "true"

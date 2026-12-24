@@ -96,7 +96,7 @@ jobs:
       - name: Libraries
         id: libraries
         run: |
-          new_path=$(echo "${{ steps.repos.outputs.path }}" | sed 's/\;/\/lib64\:/g')
+          new_path=$(echo "${{ steps.repos.outputs.path }}" | sed 's/\;/\/lib64\:/g')/lib64
           echo "LD_LIBRARY_PATH=$new_path" >> $GITHUB_ENV
           echo "PATH=/opt/python/${{ steps.info.outputs.tag }}/bin:$PATH" >> $GITHUB_ENV
       - uses: Geode-solutions/actions/get-release@master
@@ -210,7 +210,7 @@ jobs:
           save: false
       - name: Libraries
         run: |
-          new_path=$(echo "${{ steps.repos.outputs.path }}" | sed 's/\;/\/lib64\:/g')
+          new_path=$(echo "${{ steps.repos.outputs.path }}" | sed 's/\;/\/lib64\:/g')/lib64
           echo "LD_LIBRARY_PATH=$new_path" >> $GITHUB_ENV
       - name: Wheel 3.14
         uses: Geode-solutions/actions/cpp-python-wheel@master

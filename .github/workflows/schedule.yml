@@ -132,7 +132,7 @@ jobs:
       - name: Libraries
         id: libraries
         run: |
-          new_path=$(echo "${{ steps.repos.outputs.path }}" | sed 's/\;/\/lib64\:/g')
+          new_path=$(echo "${{ steps.repos.outputs.path }}" | sed 's/\;/\/lib64\:/g')/lib64
           echo "LD_LIBRARY_PATH=$new_path" >> $GITHUB_ENV
       - name: Compile
         run: |
@@ -191,8 +191,10 @@ jobs:
         run: |
           $old_path = "${{ steps.repos.outputs.path }}"
           $bin_path = $old_path.replace(";", "\bin;")
+          if ($old_path) { $bin_path += "\bin" }
           echo "bin=$bin_path" >> $env:GITHUB_OUTPUT
           $share_path = $old_path.replace(";", "\share;")
+          if ($old_path) { $share_path += "\share" }
           echo "share=$share_path" >> $env:GITHUB_OUTPUT
       - name: Compile & Test
         run: |

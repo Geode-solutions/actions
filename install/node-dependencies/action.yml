@@ -31,6 +31,7 @@ runs:
     # No restore-keys: starting from an older cache keeps every past package version, so each
     # package.json change makes the cache bigger and slower to restore
     - name: Cache npm downloads
+      id: cache
       uses: actions/cache@v4
       with:
         path: ${{ env.NPM_CACHE_DIR }}
@@ -83,4 +84,12 @@ runs:
         retry npm install --force --no-package-lock --no-audit --no-fund
         npm list --all || true
         mv package.json.bak package.json
+      shell: bash
+    # npm also caches the local tarballs, which get-release downloads every time
+    - name: Remove local tarballs from the npm cache
+      if: ${{ steps.cache.outputs.cache-hit != 'true' }}
+      run: |
+        npm cache ls | sed -n '/^pacote:tarball:file:/p' | while IFS= read -r key; do
+          npm cache clean "$key" < /dev/null
+        done
       shell: bash

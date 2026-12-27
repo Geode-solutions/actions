@@ -28,12 +28,13 @@ runs:
       run: |
         echo "NPM_CACHE_DIR=$(npm config get cache)" >> "$GITHUB_ENV"
       shell: bash
+    # No restore-keys: starting from an older cache keeps every past package version, so each
+    # package.json change makes the cache bigger and slower to restore
     - name: Cache npm downloads
       uses: actions/cache@v4
       with:
         path: ${{ env.NPM_CACHE_DIR }}
-        key: npm-${{ runner.os }}-${{ hashFiles('package.json') }}
-        restore-keys: npm-${{ runner.os }}-
+        key: npm-v2-${{ runner.os }}-${{ hashFiles('package.json') }}
     - uses: Geode-solutions/actions/get-release@master
       if: ${{ inputs.tarballs == '' && inputs.use_registry == 'false' }}
       id: tarballs

@@ -58,8 +58,9 @@ jobs:
           npm run --if-present prepare:types
           oxlint --no-error-on-unmatched-pattern --config .oxlintrc.json --format github
 
+  # Oxlint first: a lint error stops the run before the expensive tests
   test-repository:
-    needs: [prepare, config]
+    needs: [prepare, config, oxlint]
     uses: Geode-solutions/actions/.github/workflows/web-test-repository.yml@master
     with:
       repos: ${{ inputs.repos }}

@@ -47,3 +47,19 @@ jobs:
           dry_run: ${{ inputs.dry_run }}
         env:
           GITHUB_TOKEN: ${{ steps.token.outputs.token }}
+      # Marks the fixed issues as done but not in production: Versions closes them once next reaches master.
+      # The release is already published here: a failure must never stop the deploy of its assets.
+      - name: Label released issues
+        if: >-
+          !inputs.dry_run
+          && steps.semantic.outputs.new_release_published == 'true'
+          && steps.semantic.outputs.new_release_channel == 'next'
+          && steps.semantic.outputs.last_release_git_head != ''
+        continue-on-error: true
+        timeout-minutes: 3
+        uses: Geode-solutions/Versions/label-issues@master
+        with:
+          repository: ${{ github.repository }}
+          before: ${{ steps.semantic.outputs.last_release_git_head }}
+          after: ${{ steps.semantic.outputs.new_release_git_head }}
+          token: ${{ steps.token.outputs.token }}

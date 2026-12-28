@@ -68,6 +68,9 @@ runs:
     - run: |
         echo "${{ steps.branch.outputs.branch }}"
         git config --global url."https://x-access-token:${{ inputs.TOKEN }}@github.com/".insteadOf "https://github.com/"
+        # a stalled connection fails after 60 s instead of hanging, actions/checkout then retries the fetch
+        git config --global http.lowSpeedLimit 1000
+        git config --global http.lowSpeedTime 60
       shell: bash
     - uses: actions/checkout@v6
       if: steps.branch.outputs.branch == 'true'

@@ -10,7 +10,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@actions/cache": "^4.0.2",
+    "@actions/cache": "^6.3.0",
     "@actions/core": "^1.11.1"
   }
 }

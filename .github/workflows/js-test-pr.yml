@@ -17,12 +17,12 @@ concurrency:
 
 jobs:
   config:
-    uses: Geode-solutions/actions/.github/workflows/js-config.yml@master
+    uses: $/.github/workflows/js-config.yml
     secrets: inherit
 
   prepare:
     needs: config
-    uses: Geode-solutions/actions/.github/workflows/js-prepare.yml@master
+    uses: $/.github/workflows/js-prepare.yml
     secrets: inherit
 
   oxlint:
@@ -30,18 +30,18 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Token
-        uses: Geode-solutions/actions/install/token@master
+        uses: $/install/token
         id: token
         with:
           app-id: ${{ vars.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
           token: ${{ secrets.TOKEN }}
       - name: Checkout
-        uses: Geode-solutions/actions/install/checkout@master
+        uses: $/install/checkout
         with:
           token: ${{ steps.token.outputs.token }}
       - name: Install dependencies
-        uses: Geode-solutions/actions/install/node-dependencies@master
+        uses: $/install/node-dependencies
         with:
           repos: ${{ inputs.repos }}
           branch: ${{ github.event.pull_request.head.ref }}
@@ -61,7 +61,7 @@ jobs:
   # Oxlint first: a lint error stops the run before the expensive tests
   test-repository:
     needs: [prepare, config, oxlint]
-    uses: Geode-solutions/actions/.github/workflows/web-test-repository.yml@master
+    uses: $/.github/workflows/web-test-repository.yml
     with:
       repos: ${{ inputs.repos }}
       branch: ${{ github.event.pull_request.head.ref }}
@@ -80,16 +80,16 @@ jobs:
 
   semantic-commit:
     needs: prepare
-    uses: Geode-solutions/actions/.github/workflows/semantic-commit.yml@master
+    uses: $/.github/workflows/semantic-commit.yml
     secrets: inherit
 
   release:
     needs: [test-repository, semantic-commit, oxlint]
-    uses: Geode-solutions/actions/.github/workflows/dev-release.yml@master
+    uses: $/.github/workflows/dev-release.yml
 
   deploy-repository:
     needs: [release, config]
-    uses: Geode-solutions/actions/.github/workflows/web-deploy-repository.yml@master
+    uses: $/.github/workflows/web-deploy-repository.yml
     with:
       repos: ${{ inputs.repos }}
       branch: ${{ github.event.pull_request.head.ref }}

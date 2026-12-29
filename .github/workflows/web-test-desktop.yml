@@ -52,26 +52,26 @@ jobs:
         os: [ubuntu-22.04, windows-2022]
     steps:
       - name: Token
-        uses: Geode-solutions/actions/install/token@master
+        uses: $/install/token
         id: token
         with:
           app-id: ${{ vars.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
           token: ${{ secrets.TOKEN }}
       - name: Checkout
-        uses: Geode-solutions/actions/install/checkout@master
+        uses: $/install/checkout
         with:
           token: ${{ steps.token.outputs.token }}
           branch: ${{ inputs.branch }}
       - name: Install dependencies
-        uses: Geode-solutions/actions/install/node-dependencies@master
+        uses: $/install/node-dependencies
         with:
           repos: ${{ inputs.repos }}
           branch: ${{ inputs.branch }}
           token: ${{ steps.token.outputs.token }}
           use_registry: false
       - name: Install Microservices
-        uses: Geode-solutions/actions/install/microservices@master
+        uses: $/install/microservices
         with:
           repos: ${{ inputs.repos }}
           branch: ${{ inputs.branch }}
@@ -103,14 +103,14 @@ jobs:
         shard: ${{ fromJSON(needs.shards.outputs.indexes) }}
     steps:
       - name: Token
-        uses: Geode-solutions/actions/install/token@master
+        uses: $/install/token
         id: token
         with:
           app-id: ${{ vars.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
           token: ${{ secrets.TOKEN }}
       - name: Checkout
-        uses: Geode-solutions/actions/install/checkout@master
+        uses: $/install/checkout
         with:
           token: ${{ steps.token.outputs.token }}
           branch: ${{ inputs.branch }}
@@ -125,7 +125,7 @@ jobs:
           rm desktop-build.tar.zst
         shell: bash
       - name: Test Desktop
-        uses: Geode-solutions/actions/test/desktop@master
+        uses: $/test/desktop
         with:
           repos: ${{ inputs.repos }}
           branch: ${{ inputs.branch }}
@@ -148,14 +148,14 @@ jobs:
         os: [ubuntu-22.04, windows-2022]
     steps:
       - name: Token
-        uses: Geode-solutions/actions/install/token@master
+        uses: $/install/token
         id: token
         with:
           app-id: ${{ vars.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
           token: ${{ secrets.TOKEN }}
       - name: Checkout
-        uses: Geode-solutions/actions/install/checkout@master
+        uses: $/install/checkout
         with:
           token: ${{ steps.token.outputs.token }}
           branch: ${{ inputs.branch }}
@@ -184,11 +184,11 @@ jobs:
           python-version: "3.12"
       - name: Install OSMesa
         if: steps.e2e.outputs.found == 'true'
-        uses: Geode-solutions/actions/install/osmesa@master
+        uses: $/install/osmesa
       # Only the Linux system libraries Electron shares with Chromium
       - name: Install Playwright
         if: steps.e2e.outputs.found == 'true'
-        uses: Geode-solutions/actions/install/playwright@master
+        uses: $/install/playwright
         with:
           deps_only: true
       - name: Install package
@@ -224,14 +224,14 @@ jobs:
         os: [ubuntu-22.04, windows-2022]
     steps:
       - name: Token
-        uses: Geode-solutions/actions/install/token@master
+        uses: $/install/token
         id: token
         with:
           app-id: ${{ vars.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
           token: ${{ secrets.TOKEN }}
       - name: Checkout
-        uses: Geode-solutions/actions/install/checkout@master
+        uses: $/install/checkout
         with:
           token: ${{ steps.token.outputs.token }}
           branch: ${{ inputs.branch }}

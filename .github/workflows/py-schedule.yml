@@ -19,18 +19,18 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 70
     steps:
-      - uses: Geode-solutions/actions/wait-ecosystem@master
+      - uses: $/wait-ecosystem
         with:
           token: ${{ secrets.TOKEN }}
 
   config:
     needs: wait-ecosystem
-    uses: Geode-solutions/actions/.github/workflows/py-config.yml@master
+    uses: $/.github/workflows/py-config.yml
     secrets: inherit
 
   test-repository:
     needs: config
-    uses: Geode-solutions/actions/.github/workflows/web-test-repository.yml@master
+    uses: $/.github/workflows/web-test-repository.yml
     with:
       repos: ${{ inputs.repos }}
       branch: ${{ inputs.branch }}

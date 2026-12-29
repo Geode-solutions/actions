@@ -68,18 +68,18 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - name: Token
-        uses: Geode-solutions/actions/install/token@master
+        uses: $/install/token
         id: token
         with:
           app-id: ${{ vars.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
           token: ${{ secrets.TOKEN }}
       - name: Checkout
-        uses: Geode-solutions/actions/install/checkout@master
+        uses: $/install/checkout
         with:
           token: ${{ steps.token.outputs.token }}
       - name: Install dependencies
-        uses: Geode-solutions/actions/install/python-dependencies@master
+        uses: $/install/python-dependencies
         with:
           repos: ${{ inputs.repos }}
           branch: ${{ inputs.branch }}
@@ -120,14 +120,14 @@ jobs:
         os: [ubuntu-22.04, windows-2022]
     steps:
       - name: Token
-        uses: Geode-solutions/actions/install/token@master
+        uses: $/install/token
         id: token
         with:
           app-id: ${{ vars.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
           token: ${{ secrets.TOKEN }}
       - name: Checkout
-        uses: Geode-solutions/actions/install/checkout@master
+        uses: $/install/checkout
         with:
           token: ${{ steps.token.outputs.token }}
           branch: ${{ inputs.branch }}
@@ -142,7 +142,7 @@ jobs:
           path: pyinstaller_dist
       - name: Test pyinstaller
         if: steps.artifact.outcome != 'success'
-        uses: Geode-solutions/actions/test/pyinstaller@master
+        uses: $/test/pyinstaller
         with:
           repos: ${{ inputs.repos }}
           token: ${{ steps.token.outputs.token }}
@@ -161,14 +161,14 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - name: Token
-        uses: Geode-solutions/actions/install/token@master
+        uses: $/install/token
         id: token
         with:
           app-id: ${{ vars.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
           token: ${{ secrets.TOKEN }}
       - name: Checkout
-        uses: Geode-solutions/actions/install/checkout@master
+        uses: $/install/checkout
         with:
           token: ${{ steps.token.outputs.token }}
       # Only exists when test-node packed it earlier in the same run (test PRs): reused if it has the requested version,
@@ -201,7 +201,7 @@ jobs:
           node-version: 24
       - name: Install dependencies
         if: steps.packed.outputs.tarball == ''
-        uses: Geode-solutions/actions/install/node-dependencies@master
+        uses: $/install/node-dependencies
         with:
           repos: ${{ inputs.repos }}
           branch: ${{ inputs.branch }}
@@ -249,14 +249,14 @@ jobs:
         os: [ubuntu-22.04, windows-2022]
     steps:
       - name: Token
-        uses: Geode-solutions/actions/install/token@master
+        uses: $/install/token
         id: token
         with:
           app-id: ${{ vars.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
           token: ${{ secrets.TOKEN }}
       - name: Checkout
-        uses: Geode-solutions/actions/install/checkout@master
+        uses: $/install/checkout
         with:
           token: ${{ steps.token.outputs.token }}
       - uses: actions/download-artifact@v8
@@ -267,7 +267,7 @@ jobs:
           path: release/0.0.0
       - name: Install dependencies
         if: steps.artifact.outcome != 'success'
-        uses: Geode-solutions/actions/install/node-dependencies@master
+        uses: $/install/node-dependencies
         with:
           repos: ${{ inputs.repos }}
           branch: ${{ inputs.branch }}
@@ -275,14 +275,14 @@ jobs:
           use_registry: ${{ inputs.use_registry }}
       - name: Install Microservices
         if: steps.artifact.outcome != 'success'
-        uses: Geode-solutions/actions/install/microservices@master
+        uses: $/install/microservices
         with:
           repos: ${{ inputs.repos }}
           branch: ${{ inputs.branch }}
           token: ${{ steps.token.outputs.token }}
       - name: Azure Artifact Signing
         if: steps.artifact.outcome != 'success'
-        uses: Geode-solutions/actions/install/azure-sign@master
+        uses: $/install/azure-sign
       - name: Package
         if: steps.artifact.outcome != 'success'
         run: |
@@ -306,14 +306,14 @@ jobs:
         os: [ubuntu-22.04, windows-2022]
     steps:
       - name: Token
-        uses: Geode-solutions/actions/install/token@master
+        uses: $/install/token
         id: token
         with:
           app-id: ${{ vars.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
           token: ${{ secrets.TOKEN }}
       - name: Checkout
-        uses: Geode-solutions/actions/install/checkout@master
+        uses: $/install/checkout
         with:
           token: ${{ steps.token.outputs.token }}
       # Only exists when web-test-extension.yml packaged it earlier in the same run (test PRs): reused if it has the
@@ -340,7 +340,7 @@ jobs:
         shell: bash
       - name: Install dependencies
         if: steps.packaged.outputs.reused != 'true'
-        uses: Geode-solutions/actions/install/node-dependencies@master
+        uses: $/install/node-dependencies
         with:
           repos: ${{ inputs.repos }}
           branch: ${{ inputs.branch }}
@@ -348,7 +348,7 @@ jobs:
           use_registry: ${{ inputs.use_registry }}
       - name: Install Microservices
         if: steps.packaged.outputs.reused != 'true'
-        uses: Geode-solutions/actions/install/microservices@master
+        uses: $/install/microservices
         with:
           repos: ${{ inputs.repos }}
           branch: ${{ inputs.branch }}
@@ -403,7 +403,7 @@ jobs:
 
   release-docker:
     if: inputs.docker == 'true' && inputs.upload
-    uses: Geode-solutions/actions/.github/workflows/docker-build-squash-push.yml@master
+    uses: $/.github/workflows/docker-build-squash-push.yml
     with:
       tag: ${{ github.ref_name || 'test' }}
     secrets: 
@@ -415,14 +415,14 @@ jobs:
 
   release-cloud:
     if: ${{ inputs.cloud == 'true' && (inputs.branch == 'next' || inputs.branch == 'master') }}
-    uses: Geode-solutions/actions/.github/workflows/netlify-deploy.yml@master
+    uses: $/.github/workflows/netlify-deploy.yml
     with:
       branch: ${{ inputs.branch }}
     secrets: inherit
 
   notify:
     if: ${{ !failure() && !cancelled() }}
-    uses: Geode-solutions/actions/.github/workflows/cpp-deploy-notify.yml@master
+    uses: $/.github/workflows/cpp-deploy-notify.yml
     needs:
       [
         release-python,

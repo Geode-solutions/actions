@@ -68,7 +68,7 @@ jobs:
       CXX: /opt/rh/gcc-toolset-14/root/usr/bin/g++
     steps:
       - name: Token
-        uses: Geode-solutions/actions/install/token@master
+        uses: $/install/token
         id: token
         with:
           app-id: ${{ vars.APP_ID }}
@@ -79,12 +79,12 @@ jobs:
         run: |
           echo "tag=cp${{ matrix.python }}-cp${{ matrix.python }}" | sed 's/\.//g' >> $GITHUB_OUTPUT
       - name: Checkout
-        uses: Geode-solutions/actions/install/checkout@master
+        uses: $/install/checkout
         with:
           token: ${{ steps.token.outputs.token }}
           branch: ${{ inputs.branch }}
       - name: Install dependencies
-        uses: Geode-solutions/actions/install/cpp-dependencies@master
+        uses: $/install/cpp-dependencies
         id: repos
         with:
           repos: ${{ inputs.repos }}
@@ -99,7 +99,7 @@ jobs:
           new_path=$(echo "${{ steps.repos.outputs.path }}" | sed 's/\;/\/lib64\:/g')/lib64
           echo "LD_LIBRARY_PATH=$new_path" >> $GITHUB_ENV
           echo "PATH=/opt/python/${{ steps.info.outputs.tag }}/bin:$PATH" >> $GITHUB_ENV
-      - uses: Geode-solutions/actions/get-release@master
+      - uses: $/get-release
         if: ${{ !inputs.wheels_from_pypi }}
         id: wheels
         with:
@@ -108,7 +108,7 @@ jobs:
           token: ${{ steps.token.outputs.token }}
           branch: ${{ inputs.branch }}
       - name: "pip-compile"
-        uses: Geode-solutions/actions/install/cpp-pip-compile@master
+        uses: $/install/cpp-pip-compile
         with:
           dependencies: ${{ steps.repos.outputs.path }}
       - name: Compile
@@ -187,19 +187,19 @@ jobs:
           echo "::error::the combined job only installs the wheels of the dependencies from PyPI"
           exit 1
       - name: Token
-        uses: Geode-solutions/actions/install/token@master
+        uses: $/install/token
         id: token
         with:
           app-id: ${{ vars.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
           token: ${{ secrets.TOKEN }}
       - name: Checkout
-        uses: Geode-solutions/actions/install/checkout@master
+        uses: $/install/checkout
         with:
           token: ${{ steps.token.outputs.token }}
           branch: ${{ inputs.branch }}
       - name: Install dependencies
-        uses: Geode-solutions/actions/install/cpp-dependencies@master
+        uses: $/install/cpp-dependencies
         id: repos
         with:
           repos: ${{ inputs.repos }}
@@ -213,7 +213,7 @@ jobs:
           new_path=$(echo "${{ steps.repos.outputs.path }}" | sed 's/\;/\/lib64\:/g')/lib64
           echo "LD_LIBRARY_PATH=$new_path" >> $GITHUB_ENV
       - name: Wheel 3.14
-        uses: Geode-solutions/actions/cpp-python-wheel@master
+        uses: $/cpp-python-wheel
         with:
           python: "3.14"
           name: ${{ inputs.name }}
@@ -222,7 +222,7 @@ jobs:
           dependencies: ${{ steps.repos.outputs.path }}
       - name: Wheel 3.13
         if: ${{ !inputs.light }}
-        uses: Geode-solutions/actions/cpp-python-wheel@master
+        uses: $/cpp-python-wheel
         with:
           python: "3.13"
           name: ${{ inputs.name }}
@@ -231,7 +231,7 @@ jobs:
           dependencies: ${{ steps.repos.outputs.path }}
       - name: Wheel 3.12
         if: ${{ !inputs.light }}
-        uses: Geode-solutions/actions/cpp-python-wheel@master
+        uses: $/cpp-python-wheel
         with:
           python: "3.12"
           name: ${{ inputs.name }}
@@ -240,7 +240,7 @@ jobs:
           dependencies: ${{ steps.repos.outputs.path }}
       - name: Wheel 3.11
         if: ${{ !inputs.light }}
-        uses: Geode-solutions/actions/cpp-python-wheel@master
+        uses: $/cpp-python-wheel
         with:
           python: "3.11"
           name: ${{ inputs.name }}
@@ -249,7 +249,7 @@ jobs:
           dependencies: ${{ steps.repos.outputs.path }}
       - name: Wheel 3.15
         if: ${{ !inputs.light }}
-        uses: Geode-solutions/actions/cpp-python-wheel@master
+        uses: $/cpp-python-wheel
         with:
           python: "3.15"
           name: ${{ inputs.name }}

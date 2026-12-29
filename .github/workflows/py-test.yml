@@ -17,18 +17,18 @@ concurrency:
 
 jobs:
   skip:
-    uses: Geode-solutions/actions/.github/workflows/skip-pr.yml@master
+    uses: $/.github/workflows/skip-pr.yml
     secrets: inherit
 
   config:
     needs: skip
     if: needs.skip.outputs.pr_found == 'false'
-    uses: Geode-solutions/actions/.github/workflows/py-config.yml@master
+    uses: $/.github/workflows/py-config.yml
     secrets: inherit
 
   test-repository:
     needs: config
-    uses: Geode-solutions/actions/.github/workflows/web-test-repository.yml@master
+    uses: $/.github/workflows/web-test-repository.yml
     with:
       repos: ${{ inputs.repos }}
       branch: ${{ github.ref_name }}

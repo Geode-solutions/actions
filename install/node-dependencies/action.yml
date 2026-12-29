@@ -36,7 +36,7 @@ runs:
       with:
         path: ${{ env.NPM_CACHE_DIR }}
         key: npm-v2-${{ runner.os }}-${{ hashFiles('package.json') }}
-    - uses: Geode-solutions/actions/get-release@master
+    - uses: $/get-release
       if: ${{ inputs.tarballs == '' && inputs.use_registry == 'false' }}
       id: tarballs
       with:

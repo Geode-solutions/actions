@@ -66,13 +66,13 @@ jobs:
           echo "linux_tests=$(echo "$systems" | jq -c --argjson shards ${{ inputs.shards }} '{include: [.[] as $s | range(1; $shards + 1) | $s + {shard: .}]}')" >> $GITHUB_OUTPUT
           echo "windows_tests=$(jq -cn --argjson shards ${{ inputs.shards }} '{shard: [range(1; $shards + 1)]}')" >> $GITHUB_OUTPUT
       - name: Token
-        uses: Geode-solutions/actions/install/token@master
+        uses: $/install/token
         id: token
         with:
           app-id: ${{ vars.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
           token: ${{ secrets.TOKEN }}
-      - uses: Geode-solutions/actions/get-release@master
+      - uses: $/get-release
         id: releases
         with:
           repository: ${{ inputs.repos }}
@@ -83,7 +83,7 @@ jobs:
 
   test-linux:
     needs: releases
-    uses: Geode-solutions/actions/.github/workflows/cpp-test-linux.yml@master
+    uses: $/.github/workflows/cpp-test-linux.yml
     with:
       name: ${{ inputs.name }}
       directory: ${{ inputs.directory }}
@@ -100,7 +100,7 @@ jobs:
   test-linux-python:
     if: ${{ inputs.python }}
     needs: releases
-    uses: Geode-solutions/actions/.github/workflows/cpp-test-linux-python.yml@master
+    uses: $/.github/workflows/cpp-test-linux-python.yml
     with:
       name: ${{ inputs.name }}
       directory: ${{ inputs.directory }}
@@ -117,7 +117,7 @@ jobs:
   # the C++ libraries a second time
   test-windows:
     needs: releases
-    uses: Geode-solutions/actions/.github/workflows/cpp-test-windows.yml@master
+    uses: $/.github/workflows/cpp-test-windows.yml
     with:
       name: ${{ inputs.name }}
       directory: ${{ inputs.directory }}

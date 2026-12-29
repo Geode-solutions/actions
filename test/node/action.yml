@@ -23,7 +23,7 @@ runs:
   using: "composite"
   steps:
     - name: Install dependencies
-      uses: Geode-solutions/actions/install/node-dependencies@master
+      uses: $/install/node-dependencies
       with:
         repos: ${{ inputs.repos }}
         branch: ${{ inputs.branch }}

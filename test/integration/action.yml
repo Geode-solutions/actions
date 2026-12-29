@@ -21,7 +21,7 @@ runs:
   using: "composite"
   steps:
     - name: Install dependencies
-      uses: Geode-solutions/actions/install/node-dependencies@master
+      uses: $/install/node-dependencies
       with:
         repos: ${{ inputs.repos }}
         branch: ${{ inputs.branch }}
@@ -29,14 +29,14 @@ runs:
         tarballs: ${{ inputs.tarballs }}
         use_registry: ${{ inputs.use_registry }}
     - name: Install Microservices
-      uses: Geode-solutions/actions/install/microservices@master
+      uses: $/install/microservices
       with:
         repos: ${{ inputs.repos }}
         branch: ${{ inputs.branch }}
         token: ${{ inputs.token }}
         pyinstallers: ${{ inputs.pyinstallers }}
     - name: Install OSMesa
-      uses: Geode-solutions/actions/install/osmesa@master
+      uses: $/install/osmesa
     - name: Test
       run: |
         npm run test:integration

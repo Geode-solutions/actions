@@ -26,14 +26,14 @@ runs:
   using: "composite"
   steps:
     - name: Install dependencies
-      uses: Geode-solutions/actions/install/node-dependencies@master
+      uses: $/install/node-dependencies
       with:
         repos: ${{ inputs.repos }}
         branch: ${{ inputs.branch }}
         token: ${{ inputs.token }}
         use_registry: true
     - name: Install Playwright
-      uses: Geode-solutions/actions/install/playwright@master
+      uses: $/install/playwright
     - name: Test on Cloud
       run: |
         npm run test:e2e:cloud

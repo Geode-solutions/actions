@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Token
-        uses: Geode-solutions/actions/install/token@master
+        uses: $/install/token
         id: token
         with:
           app-id: ${{ vars.APP_ID }}
@@ -23,7 +23,7 @@ jobs:
           token: ${{ secrets.TOKEN }}
       # The commit below may target a protected branch: only the personal token can bypass its rules
       - name: Checkout
-        uses: Geode-solutions/actions/install/checkout@master
+        uses: $/install/checkout
         with:
           token: ${{ secrets.TOKEN }}
           branch: ${{ inputs.branch }}

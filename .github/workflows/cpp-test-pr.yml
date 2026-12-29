@@ -26,18 +26,18 @@ concurrency:
 
 jobs:
   prepare:
-    uses: Geode-solutions/actions/.github/workflows/cpp-prepare.yml@master
+    uses: $/.github/workflows/cpp-prepare.yml
     secrets: inherit
 
   # Prerelease "<branch>" receiving the packages of the Debug builds below: downstream PRs on the
   # same branch and the Versions branch check (both building Debug tests) install them
   release:
     needs: prepare
-    uses: Geode-solutions/actions/.github/workflows/dev-release.yml@master
+    uses: $/.github/workflows/dev-release.yml
 
   test-repository:
     needs: [prepare, release]
-    uses: Geode-solutions/actions/.github/workflows/cpp-test-repository.yml@master
+    uses: $/.github/workflows/cpp-test-repository.yml
     with:
       name: ${{ inputs.name }}
       directory: ${{ inputs.directory }}
@@ -50,7 +50,7 @@ jobs:
 
   semantic-commit:
     needs: prepare
-    uses: Geode-solutions/actions/.github/workflows/semantic-commit.yml@master
+    uses: $/.github/workflows/semantic-commit.yml
     secrets: inherit
 
   # Last job, once tests, packages and commit checks succeeded. Its job ids keep the check name
@@ -58,5 +58,5 @@ jobs:
   deploy-repository:
     needs: [test-repository, semantic-commit]
     if: ${{ !failure() && !cancelled() }}
-    uses: Geode-solutions/actions/.github/workflows/cpp-test-pr-notify.yml@master
+    uses: $/.github/workflows/cpp-test-pr-notify.yml
     secrets: inherit

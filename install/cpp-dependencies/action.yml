@@ -69,7 +69,7 @@ runs:
           echo "ext=tar.gz" >> $GITHUB_ENV
         fi
       shell: bash
-    - uses: Geode-solutions/actions/get-release@master
+    - uses: $/get-release
       id: repos
       with:
         repository: ${{ inputs.repos }}

@@ -8,7 +8,7 @@ on:
 
 jobs:
   semantic-release:
-    uses: Geode-solutions/actions/.github/workflows/release.yml@master
+    uses: $/.github/workflows/release.yml
     with:
       dry_run: true
     secrets: inherit
@@ -19,7 +19,7 @@ jobs:
     if: needs.semantic-release.outputs.new_release == 'true'
     steps:
       - name: Token
-        uses: Geode-solutions/actions/install/token@master
+        uses: $/install/token
         id: token
         with:
           app-id: ${{ vars.APP_ID }}

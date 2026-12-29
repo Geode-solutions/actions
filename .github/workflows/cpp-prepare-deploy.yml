@@ -6,7 +6,7 @@ on:
 
 jobs:
   semantic-release:
-    uses: Geode-solutions/actions/.github/workflows/release.yml@master
+    uses: $/.github/workflows/release.yml
     with:
       dry_run: true
     secrets: inherit
@@ -14,5 +14,5 @@ jobs:
   prepare:
     needs: semantic-release
     if: needs.semantic-release.outputs.new_release == 'true'
-    uses: Geode-solutions/actions/.github/workflows/cpp-prepare.yml@master
+    uses: $/.github/workflows/cpp-prepare.yml
     secrets: inherit

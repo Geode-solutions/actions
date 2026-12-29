@@ -50,7 +50,7 @@ runs:
         fi
       env:
         PYTHON_VERSION: ${{ inputs.python }}
-    - uses: Geode-solutions/actions/get-release@master
+    - uses: $/get-release
       if: ${{ inputs.wheels_from_pypi != 'true' }}
       id: wheels
       with:

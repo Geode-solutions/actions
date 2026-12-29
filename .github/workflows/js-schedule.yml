@@ -23,10 +23,12 @@ concurrency:
 jobs:
   wait-ecosystem:
     runs-on: ubuntu-24.04
-    timeout-minutes: 70
+    timeout-minutes: 100
     steps:
       - uses: Geode-solutions/actions/wait-ecosystem@master
         with:
+          # A web check and its deploy often last more than an hour
+          timeout: "5400"
           token: ${{ secrets.TOKEN }}
 
   # Skips the tests when neither the repository nor its dependency releases changed since the

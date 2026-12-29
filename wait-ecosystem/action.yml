@@ -1,5 +1,5 @@
 name: "Wait for ecosystem"
-description: "Wait until no ecosystem merge request or deploy is running, so the registry matches the merged branches"
+description: "Wait for the ecosystem merge request or deploy in progress, so the registry matches the merged branches"
 
 inputs:
   workflows:
@@ -19,23 +19,27 @@ runs:
   steps:
     - name: Wait for ecosystem
       run: |
-        # A merge request merges the PRs of every repository, then dispatches the deploy that publishes them:
-        # until the deploy ends, the merged branches expect releases that are not on the registry yet
+        # A merge request merges the PRs of every repository, then deploys them: until the deploy ends,
+        # the merged branches expect releases that are not on the registry yet.
+        # Only the runs in progress now matter: the ones waiting in the queue (pending) have merged
+        # nothing, and waiting for each of them in turn could last all night
         deadline=$((SECONDS + TIMEOUT))
+        runs=""
         for workflow in ${WORKFLOWS//;/ }; do
-          until
-            running=$(gh api "repos/Geode-solutions/Versions/actions/workflows/$workflow/runs?per_page=20" \
-              --jq '[.workflow_runs[] | select(.status != "completed") | .html_url] | join(" ")')
-            [ -z "$running" ]
-          do
+          runs="$runs $(gh api "repos/Geode-solutions/Versions/actions/workflows/$workflow/runs?per_page=100" \
+            --jq '[.workflow_runs[] | select(.status != "completed" and .status != "pending") | .id] | join(" ")')"
+        done
+        for run in $runs; do
+          url="https://github.com/Geode-solutions/Versions/actions/runs/$run"
+          until [ "$(gh api "repos/Geode-solutions/Versions/actions/runs/$run" --jq .status)" = "completed" ]; do
             if [ $SECONDS -ge $deadline ]; then
-              echo "::warning::$workflow still running: $running"
+              echo "::warning::still running: $url"
               continue 2
             fi
-            echo "$workflow: waiting for $running"
+            echo "waiting for $url"
             sleep 30
           done
-          echo "$workflow: no run in progress"
+          echo "finished: $url"
         done
       shell: bash
       env:

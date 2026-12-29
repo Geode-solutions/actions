@@ -8,7 +8,7 @@ on:
 
 jobs:
   semantic-release:
-    uses: Geode-solutions/actions/.github/workflows/release.yml@master
+    uses: $/.github/workflows/release.yml
     with:
       dry_run: true
     secrets: inherit
@@ -20,21 +20,21 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Token
-        uses: Geode-solutions/actions/install/token@master
+        uses: $/install/token
         id: token
         with:
           app-id: ${{ vars.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
           token: ${{ secrets.TOKEN }}
       - name: Wait for registry to update
-        uses: Geode-solutions/actions/wait-registry@master
+        uses: $/wait-registry
         with:
           registry: pypi
           token: ${{ steps.token.outputs.token }}
 
   prepare:
     needs: sleep
-    uses: Geode-solutions/actions/.github/workflows/py-prepare.yml@master
+    uses: $/.github/workflows/py-prepare.yml
     with:
       use_internal: true
       repos: ${{ vars.REPOS }}

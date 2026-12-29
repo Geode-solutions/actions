@@ -24,13 +24,13 @@ concurrency:
 
 jobs:
   skip:
-    uses: Geode-solutions/actions/.github/workflows/skip-pr.yml@master
+    uses: $/.github/workflows/skip-pr.yml
     secrets: inherit
 
   test-repository:
     needs: skip
     if: needs.skip.outputs.pr_found == 'false'
-    uses: Geode-solutions/actions/.github/workflows/cpp-test-repository.yml@master
+    uses: $/.github/workflows/cpp-test-repository.yml
     with:
       name: ${{ inputs.name }}
       directory: ${{ inputs.directory }}

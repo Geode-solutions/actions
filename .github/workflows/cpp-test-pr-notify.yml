@@ -8,5 +8,5 @@ on:
 
 jobs:
   notify:
-    uses: Geode-solutions/actions/.github/workflows/cpp-deploy-notify.yml@master
+    uses: $/.github/workflows/cpp-deploy-notify.yml
     secrets: inherit

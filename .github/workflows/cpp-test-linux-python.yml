@@ -55,7 +55,7 @@ jobs:
       CXX: /opt/rh/gcc-toolset-14/root/usr/bin/g++
     steps:
       - name: Token
-        uses: Geode-solutions/actions/install/token@master
+        uses: $/install/token
         id: token
         with:
           app-id: ${{ vars.APP_ID }}
@@ -66,16 +66,16 @@ jobs:
         run: |
           echo "tag=cp${{ matrix.python }}-cp${{ matrix.python }}" | sed 's/\.//g' >> $GITHUB_OUTPUT
       - name: Checkout
-        uses: Geode-solutions/actions/install/checkout@master
+        uses: $/install/checkout
         with:
           token: ${{ steps.token.outputs.token }}
           branch: ${{ inputs.branch }}
       - name: Compiler cache
-        uses: Geode-solutions/actions/install/compiler-cache@master
+        uses: $/install/compiler-cache
         with:
           key: rhel-python-${{ inputs.type }}
       - name: Install dependencies
-        uses: Geode-solutions/actions/install/cpp-dependencies@master
+        uses: $/install/cpp-dependencies
         id: repos
         with:
           repos: ${{ inputs.repos }}
@@ -90,7 +90,7 @@ jobs:
           new_path=$(echo "${{ steps.repos.outputs.path }}" | sed 's/\;/\/lib64\:/g')/lib64
           echo "LD_LIBRARY_PATH=$new_path" >> $GITHUB_ENV
           echo "PATH=/opt/python/${{ steps.info.outputs.tag }}/bin:$PATH" >> $GITHUB_ENV
-      - uses: Geode-solutions/actions/get-release@master
+      - uses: $/get-release
         if: ${{ !inputs.wheels_from_pypi }}
         id: wheels
         with:

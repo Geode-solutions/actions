@@ -27,7 +27,7 @@ jobs:
       changes_detected: ${{ steps.commit.outputs.changes_detected }}
     steps:
       - name: Token
-        uses: Geode-solutions/actions/install/token@master
+        uses: $/install/token
         id: token
         with:
           app-id: ${{ vars.APP_ID }}
@@ -35,7 +35,7 @@ jobs:
           token: ${{ secrets.TOKEN }}
       # The commit below may target a protected branch: only the personal token can bypass its rules
       - name: Checkout
-        uses: Geode-solutions/actions/install/checkout@master
+        uses: $/install/checkout
         with:
           token: ${{ secrets.TOKEN }}
           branch: ${{ inputs.branch }}
@@ -43,13 +43,13 @@ jobs:
         with:
           python-version: "3.14"
       - name: pip-compile
-        uses: Geode-solutions/actions/install/pip-compile@master
+        uses: $/install/pip-compile
         with:
           folders: .
           use_internal: ${{ inputs.use_internal }}
           token: ${{ steps.token.outputs.token }}
       - name: "Get config files"
-        uses: Geode-solutions/actions/install/config-files@master
+        uses: $/install/config-files
         with:
           files: |
             commitlint.config.js commitlint.config.js
@@ -62,7 +62,7 @@ jobs:
           ruff format .
       - name: Install dependencies
         if: hashFiles('package.json') != ''
-        uses: Geode-solutions/actions/install/node-dependencies@master
+        uses: $/install/node-dependencies
         with:
           repos: ${{ inputs.repos }}
           branch: ${{ inputs.branch }}

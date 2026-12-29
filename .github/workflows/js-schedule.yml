@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 70
     steps:
-      - uses: Geode-solutions/actions/wait-ecosystem@master
+      - uses: $/wait-ecosystem
         with:
           token: ${{ secrets.TOKEN }}
 
@@ -43,13 +43,13 @@ jobs:
       cache-hit: ${{ steps.cache.outputs.cache-hit }}
     steps:
       - name: Token
-        uses: Geode-solutions/actions/install/token@master
+        uses: $/install/token
         id: token
         with:
           app-id: ${{ vars.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
           token: ${{ secrets.TOKEN }}
-      - uses: Geode-solutions/actions/get-release@master
+      - uses: $/get-release
         id: releases
         with:
           repository: ${{ inputs.repos }}
@@ -58,7 +58,7 @@ jobs:
           branch: ${{ inputs.branch }}
           download: false
       - name: Fingerprint
-        uses: Geode-solutions/actions/schedule-fingerprint@master
+        uses: $/schedule-fingerprint
         id: fingerprint
         with:
           branch: ${{ inputs.branch }}
@@ -83,12 +83,12 @@ jobs:
   config:
     needs: changes
     if: needs.changes.outputs.run == 'true'
-    uses: Geode-solutions/actions/.github/workflows/js-config.yml@master
+    uses: $/.github/workflows/js-config.yml
     secrets: inherit
 
   test-repository:
     needs: config
-    uses: Geode-solutions/actions/.github/workflows/web-test-repository.yml@master
+    uses: $/.github/workflows/web-test-repository.yml
     with:
       repos: ${{ inputs.repos }}
       branch: ${{ inputs.branch }}

@@ -15,7 +15,7 @@ runs:
   using: "composite"
   steps:
     - name: Install desktop app
-      uses: Geode-solutions/actions/get-release@master
+      uses: $/get-release
       id: desktop
       with:
         repository: ${{ inputs.repo }}

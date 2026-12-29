@@ -45,13 +45,13 @@ jobs:
       selection: ${{ steps.releases.outputs.selection }}
     steps:
       - name: Token
-        uses: Geode-solutions/actions/install/token@master
+        uses: $/install/token
         id: token
         with:
           app-id: ${{ vars.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
           token: ${{ secrets.TOKEN }}
-      - uses: Geode-solutions/actions/get-release@master
+      - uses: $/get-release
         id: releases
         with:
           repository: ${{ inputs.repos }}
@@ -62,7 +62,7 @@ jobs:
 
   release-linux:
     needs: releases
-    uses: Geode-solutions/actions/.github/workflows/cpp-deploy-linux.yml@master
+    uses: $/.github/workflows/cpp-deploy-linux.yml
     with:
       name: ${{ inputs.name }}
       directory: ${{ inputs.directory }}
@@ -75,7 +75,7 @@ jobs:
   release-linux-python:
     if: ${{ inputs.python }}
     needs: releases
-    uses: Geode-solutions/actions/.github/workflows/cpp-deploy-linux-python.yml@master
+    uses: $/.github/workflows/cpp-deploy-linux-python.yml
     with:
       name: ${{ inputs.name }}
       directory: ${{ inputs.directory }}
@@ -93,7 +93,7 @@ jobs:
 
   release-windows:
     needs: releases
-    uses: Geode-solutions/actions/.github/workflows/cpp-deploy-windows.yml@master
+    uses: $/.github/workflows/cpp-deploy-windows.yml
     with:
       name: ${{ inputs.name }}
       directory: ${{ inputs.directory }}
@@ -106,7 +106,7 @@ jobs:
   release-windows-python:
     if: ${{ inputs.python }}
     needs: releases
-    uses: Geode-solutions/actions/.github/workflows/cpp-deploy-windows-python.yml@master
+    uses: $/.github/workflows/cpp-deploy-windows-python.yml
     with:
       name: ${{ inputs.name }}
       directory: ${{ inputs.directory }}

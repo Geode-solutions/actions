@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   prepare:
-    uses: Geode-solutions/actions/.github/workflows/py-prepare.yml@master
+    uses: $/.github/workflows/py-prepare.yml
     with:
       branch: ${{ github.event.pull_request.head.ref }}
       repos: ${{ inputs.repos }}
@@ -28,14 +28,14 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Token
-        uses: Geode-solutions/actions/install/token@master
+        uses: $/install/token
         id: token
         with:
           app-id: ${{ vars.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
           token: ${{ secrets.TOKEN }}
       - name: Checkout
-        uses: Geode-solutions/actions/install/checkout@master
+        uses: $/install/checkout
         with:
           token: ${{ steps.token.outputs.token }}
       - name: Check pyproject.toml
@@ -51,7 +51,7 @@ jobs:
         if: steps.pyproject.outputs.found == 'true'
         with:
           python-version: "3.14"
-      - uses: Geode-solutions/actions/get-release@master
+      - uses: $/get-release
         if: steps.pyproject.outputs.found == 'true'
         id: wheels
         with:
@@ -86,12 +86,12 @@ jobs:
 
   config:
     needs: prepare
-    uses: Geode-solutions/actions/.github/workflows/py-config.yml@master
+    uses: $/.github/workflows/py-config.yml
     secrets: inherit
 
   test-repository:
     needs: config
-    uses: Geode-solutions/actions/.github/workflows/web-test-repository.yml@master
+    uses: $/.github/workflows/web-test-repository.yml
     with:
       repos: ${{ inputs.repos }}
       branch: ${{ github.event.pull_request.head.ref }}
@@ -108,16 +108,16 @@ jobs:
 
   semantic-commit:
     needs: prepare
-    uses: Geode-solutions/actions/.github/workflows/semantic-commit.yml@master
+    uses: $/.github/workflows/semantic-commit.yml
     secrets: inherit
 
   release:
     needs: [test-repository, semantic-commit, checkers]
-    uses: Geode-solutions/actions/.github/workflows/dev-release.yml@master
+    uses: $/.github/workflows/dev-release.yml
 
   deploy-repository:
     needs: [release, config]
-    uses: Geode-solutions/actions/.github/workflows/web-deploy-repository.yml@master
+    uses: $/.github/workflows/web-deploy-repository.yml
     with:
       repos: ${{ inputs.repos }}
       branch: ${{ github.event.pull_request.head.ref }}

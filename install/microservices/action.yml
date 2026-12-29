@@ -21,7 +21,7 @@ runs:
       uses: actions/setup-python@v5
       with:
         python-version: 3.14
-    - uses: Geode-solutions/actions/get-release@master
+    - uses: $/get-release
       if: ${{ inputs.pyinstallers == '' }}
       id: pyinstallers
       with:

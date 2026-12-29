@@ -56,25 +56,25 @@ jobs:
     runs-on: windows-2022
     steps:
       - name: Token
-        uses: Geode-solutions/actions/install/token@master
+        uses: $/install/token
         id: token
         with:
           app-id: ${{ vars.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
           token: ${{ secrets.TOKEN }}
       - name: Checkout
-        uses: Geode-solutions/actions/install/checkout@master
+        uses: $/install/checkout
         with:
           token: ${{ steps.token.outputs.token }}
           branch: ${{ inputs.branch }}
       - name: Compiler cache
-        uses: Geode-solutions/actions/install/compiler-cache@master
+        uses: $/install/compiler-cache
         with:
           key: win64-${{ inputs.type }}${{ inputs.python && '-python' || '' }}
       # Before the dependencies: their third_party cache is keyed by the exact Python version
       - name: Python
         if: ${{ inputs.python }}
-        uses: Geode-solutions/actions/install/cpp-python-test-dependencies@master
+        uses: $/install/cpp-python-test-dependencies
         id: python
         with:
           repos: ${{ inputs.repos }}
@@ -82,7 +82,7 @@ jobs:
           token: ${{ steps.token.outputs.token }}
           wheels_from_pypi: ${{ inputs.wheels_from_pypi }}
       - name: Install dependencies
-        uses: Geode-solutions/actions/install/cpp-dependencies@master
+        uses: $/install/cpp-dependencies
         id: repos
         with:
           repos: ${{ inputs.repos }}
@@ -233,7 +233,7 @@ jobs:
       # setup and transfer the tests as an artifact
       - name: Test
         if: ${{ inputs.shards == 1 }}
-        uses: Geode-solutions/actions/test/ctest-shard@master
+        uses: $/test/ctest-shard
         with:
           shard: 1
           shards: 1
@@ -264,19 +264,19 @@ jobs:
       matrix: ${{ fromJson(inputs.test_matrix) }}
     steps:
       - name: Token
-        uses: Geode-solutions/actions/install/token@master
+        uses: $/install/token
         id: token
         with:
           app-id: ${{ vars.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
           token: ${{ secrets.TOKEN }}
       - name: Checkout
-        uses: Geode-solutions/actions/install/checkout@master
+        uses: $/install/checkout
         with:
           token: ${{ steps.token.outputs.token }}
           branch: ${{ inputs.branch }}
       - name: Install dependencies
-        uses: Geode-solutions/actions/install/cpp-dependencies@master
+        uses: $/install/cpp-dependencies
         with:
           repos: ${{ inputs.repos }}
           releases: ${{ inputs.releases }}
@@ -289,7 +289,7 @@ jobs:
           name: cpp-tests-win64
           path: build
       - name: Test
-        uses: Geode-solutions/actions/test/ctest-shard@master
+        uses: $/test/ctest-shard
         with:
           shard: ${{ matrix.shard }}
           shards: ${{ inputs.shards }}

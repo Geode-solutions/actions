@@ -31,14 +31,14 @@ jobs:
       pyinstaller: ${{ steps.config.outputs.pyinstaller }}
     steps:
       - name: Token
-        uses: Geode-solutions/actions/install/token@master
+        uses: $/install/token
         id: token
         with:
           app-id: ${{ vars.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
           token: ${{ secrets.TOKEN }}
       - name: Checkout
-        uses: Geode-solutions/actions/install/checkout@master
+        uses: $/install/checkout
         with:
           repo: ${{ inputs.repo }}
           token: ${{ steps.token.outputs.token }}

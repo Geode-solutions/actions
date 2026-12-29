@@ -17,11 +17,11 @@ jobs:
     steps:
       # The commit below may target a protected branch: only the personal token can bypass its rules
       - name: Checkout
-        uses: Geode-solutions/actions/install/checkout@master
+        uses: $/install/checkout
         with:
           token: ${{ secrets.TOKEN }}
       - name: "Get config files"
-        uses: Geode-solutions/actions/install/config-files@master
+        uses: $/install/config-files
         with:
           files: |
             commitlint.config.js commitlint.config.js

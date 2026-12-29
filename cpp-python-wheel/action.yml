@@ -51,7 +51,7 @@ runs:
     # The requirements are resolved for each Python version: the latest release of a package
     # may not support the oldest Python
     - name: pip-compile
-      uses: Geode-solutions/actions/install/cpp-pip-compile@master
+      uses: $/install/cpp-pip-compile
       with:
         dependencies: ${{ inputs.dependencies }}
     - name: Configure

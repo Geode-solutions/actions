@@ -45,14 +45,14 @@ jobs:
         system: ["ubuntu", "rhel"]
     steps:
       - name: Token
-        uses: Geode-solutions/actions/install/token@master
+        uses: $/install/token
         id: token
         with:
           app-id: ${{ vars.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
           token: ${{ secrets.TOKEN }}
       - name: Checkout
-        uses: Geode-solutions/actions/install/checkout@master
+        uses: $/install/checkout
         with:
           repo: Geode-solutions/${{ inputs.repository }}
           token: ${{ steps.token.outputs.token }}
@@ -83,7 +83,7 @@ jobs:
           key: ${{ matrix.system }}-${{ steps.info.outputs.key  }}
       - name: Get dependencies
         if: steps.cache.outputs.cache-hit != 'true'
-        uses: Geode-solutions/actions/get-caches@master
+        uses: $/get-caches
         with:
           keys: ${{ inputs.keys }}
           system: ${{ matrix.system }}
@@ -102,14 +102,14 @@ jobs:
       key: ${{ steps.info.outputs.key }}
     steps:
       - name: Token
-        uses: Geode-solutions/actions/install/token@master
+        uses: $/install/token
         id: token
         with:
           app-id: ${{ vars.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
           token: ${{ secrets.TOKEN }}
       - name: Checkout
-        uses: Geode-solutions/actions/install/checkout@master
+        uses: $/install/checkout
         with:
           repo: Geode-solutions/${{ inputs.repository }}
           token: ${{ steps.token.outputs.token }}
@@ -135,7 +135,7 @@ jobs:
           key: win64-${{ steps.info.outputs.key  }}
       - name: Get dependencies
         if: steps.cache.outputs.cache-hit != 'true'
-        uses: Geode-solutions/actions/get-caches@master
+        uses: $/get-caches
         with:
           keys: ${{ inputs.keys }}
           system: win64

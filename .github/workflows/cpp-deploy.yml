@@ -29,13 +29,13 @@ on:
 
 jobs:
   semantic-release:
-    uses: Geode-solutions/actions/.github/workflows/release.yml@master
+    uses: $/.github/workflows/release.yml
     secrets: inherit
 
   deploy-repository:
     needs: semantic-release
     if: needs.semantic-release.outputs.new_release == 'true'
-    uses: Geode-solutions/actions/.github/workflows/cpp-deploy-repository.yml@master
+    uses: $/.github/workflows/cpp-deploy-repository.yml
     with:
       name: ${{ inputs.name }}
       directory: ${{ inputs.directory }}
@@ -48,7 +48,7 @@ jobs:
 
   notify-success:
     needs: [deploy-repository]
-    uses: Geode-solutions/actions/.github/workflows/cpp-deploy-notify.yml@master
+    uses: $/.github/workflows/cpp-deploy-notify.yml
     secrets: inherit
 
   notify:

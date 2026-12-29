@@ -19,7 +19,7 @@ runs:
   using: "composite"
   steps:
     - name: Install dependencies
-      uses: Geode-solutions/actions/install/python-dependencies@master
+      uses: $/install/python-dependencies
       with:
         repos: ${{ inputs.repos }}
         branch: ${{ inputs.branch }}

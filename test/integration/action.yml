@@ -16,6 +16,10 @@ inputs:
   token:
     type: string
     required: true
+  license:
+    description: "Content of the Geode license, given to the tests in GEODE_LICENSE_DATA"
+    type: string
+    required: false
 
 runs:
   using: "composite"
@@ -41,3 +45,5 @@ runs:
       run: |
         npm run test:integration
       shell: bash
+      env:
+        GEODE_LICENSE_DATA: ${{ inputs.license }}

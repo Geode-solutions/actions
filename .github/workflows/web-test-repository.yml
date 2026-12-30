@@ -166,6 +166,7 @@ jobs:
           branch: ${{ inputs.branch }}
           token: ${{ steps.token.outputs.token }}
           use_registry: ${{ inputs.use_registry }}
+          license: ${{ secrets.GEODE_CI_LICENSE }}
 
   test-browser:
     if: inputs.browser == 'true'

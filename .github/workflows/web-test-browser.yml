@@ -18,6 +18,8 @@ on:
         required: false
       TOKEN:
         required: true
+      GEODE_CI_LICENSE:
+        required: false
       GEODE_USER_EMAIL:
         required: false
       GEODE_USER_PASSWORD:
@@ -113,6 +115,7 @@ jobs:
           repos: ${{ inputs.repos }}
           branch: ${{ inputs.branch }}
           token: ${{ steps.token.outputs.token }}
+          license: ${{ secrets.GEODE_CI_LICENSE }}
           email: ${{ secrets.GEODE_USER_EMAIL }}
           password: ${{ secrets.GEODE_USER_PASSWORD }}
           use_registry: ${{ inputs.use_registry }}

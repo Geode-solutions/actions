@@ -19,6 +19,10 @@ inputs:
   token:
     type: string
     required: true
+  license:
+    description: "Content of the Geode license, given to the tests in GEODE_LICENSE_DATA"
+    type: string
+    required: false
   email:
     description: "Account the e2e tests sign in with, exported as GEODE_USER_EMAIL"
     type: string
@@ -83,6 +87,7 @@ runs:
         xvfb-run -n 99 --server-args="-screen 0 1280x960x24" npm run test:e2e:browser ${{ steps.shard.outputs.args }}
       shell: bash
       env:
+        GEODE_LICENSE_DATA: ${{ inputs.license }}
         GEODE_USER_EMAIL: ${{ inputs.email }}
         GEODE_USER_PASSWORD: ${{ inputs.password }}
     - name: Test on Windows
@@ -91,6 +96,7 @@ runs:
         npm run test:e2e:browser ${{ steps.shard.outputs.args }}
       shell: bash
       env:
+        GEODE_LICENSE_DATA: ${{ inputs.license }}
         GEODE_USER_EMAIL: ${{ inputs.email }}
         GEODE_USER_PASSWORD: ${{ inputs.password }}
     - uses: actions/upload-artifact@v7
